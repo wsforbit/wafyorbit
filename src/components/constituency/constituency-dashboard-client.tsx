@@ -397,7 +397,7 @@ export function ConstituencyDashboardClient({
           }`}
         >
           <School className="size-4" />
-          <span>Campus Colleges ({representedColleges.length})</span>
+          <span>Colleges ({representedColleges.length})</span>
         </button>
 
         <button
@@ -834,7 +834,7 @@ export function ConstituencyDashboardClient({
       )}
 
       {/* ========================================================================= */}
-      {/* TAB 3: CAMPUS COLLEGES */}
+      {/* TAB 3: COLLEGES */}
       {/* ========================================================================= */}
       {activeTab === "colleges" && (
         <Card>
@@ -863,7 +863,7 @@ export function ConstituencyDashboardClient({
                     {item.college?.name || item.affno}
                   </div>
                   <div className="text-[11px] text-muted-foreground">
-                    {item.college?.place ? `${item.college.place}, ${item.college.district || ""}` : "Campus Roster"}
+                    {item.college?.place ? `${item.college.place}, ${item.college.district || ""}` : "College Roster"}
                   </div>
                 </div>
               ))}
@@ -941,7 +941,7 @@ export function ConstituencyDashboardClient({
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] block font-mono uppercase">Campus College</span>
+                      <span className="text-[10px] block font-mono uppercase">College</span>
                       <span className="text-foreground font-medium">
                         {constLeaderStudent.college?.name || constLeaderStudent.affno || "—"}
                       </span>

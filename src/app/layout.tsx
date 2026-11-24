@@ -28,9 +28,9 @@ export const viewport: Viewport = {
 };
 
 const siteUrl = "https://orbit.wafycic.com";
-const siteTitle = "Wafy Orbit | Official Institutional & Academic Sphere Portal";
+const siteTitle = "Wafy Orbit | Institutional & Academic Sphere Portal";
 const siteDescription =
-  "Official institutional digital ecosystem connecting academic orbits, affiliated colleges, district leaders, constituency delegations, and enrolled scholars under the Wafy Institution.";
+  "Orbit digital ecosystem connecting cic affiliated colleges, district leaders, constituency delegations, and enrolled scholars under the Wafy Institution.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

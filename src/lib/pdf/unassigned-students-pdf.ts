@@ -64,7 +64,7 @@ export async function downloadUnassignedStudentsPDF({
   doc.setFontSize(10);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(37, 99, 235); // primary blue
-  doc.text("OFFICIAL REPORT: UNASSIGNED SCHOLARS BY COLLEGE", marginX, currentY);
+  doc.text("REPORT: UNASSIGNED SCHOLARS BY COLLEGE", marginX, currentY);
 
   // Date & Generation Timestamp (Right-aligned)
   doc.setFont("helvetica", "normal");
@@ -249,7 +249,7 @@ export async function downloadUnassignedStudentsPDF({
     doc.setFontSize(6.5);
     doc.setTextColor(148, 163, 184); // slate-400
     doc.text(
-      "Wafy Orbit Central Administration • Confidential & Official Institutional Record",
+      "Wafy Orbit Central Administration • Confidential & Institutional Record",
       marginX,
       pageHeight - 5.5
     );

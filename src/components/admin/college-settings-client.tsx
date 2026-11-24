@@ -65,7 +65,7 @@ export function CollegeSettingsClient({ initialColleges }: Props) {
   const sampleCsvData = `affno,name,short_name,place,district,state,email
 WASC01,Wafy Arts and Science College,WASC,Malappuram,Malappuram,Kerala,principal@wasc.edu
 WICC02,Wafy Islamic and Cultural Center,WICC,Kozhikode,Kozhikode,Kerala,admin@wicc.edu
-WTAC03,Wafy Training Academy Campus,WTAC,Ernakulam,Ernakulam,Kerala,contact@wtac.edu`;
+WTAC03,Wafy Training Academy College,WTAC,Ernakulam,Ernakulam,Kerala,contact@wtac.edu`;
 
   // Bulk CSV Input State
   const [csvContent, setCsvContent] = useState(sampleCsvData);
@@ -321,7 +321,7 @@ WTAC03,Wafy Training Academy Campus,WTAC,Ernakulam,Ernakulam,Kerala,contact@wtac
                 Affiliated Colleges Roster
               </h3>
               <p className="text-xs text-muted-foreground">
-                Manage campus records, edit contacts, or delete institutional profiles.
+                Manage college records, edit contacts, or delete institutional profiles.
               </p>
             </div>
           </div>
@@ -461,7 +461,7 @@ WTAC03,Wafy Training Academy Campus,WTAC,Ernakulam,Ernakulam,Kerala,contact@wtac
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold uppercase tracking-wider text-foreground">
-                    Place / Campus Location *
+                    Place / College Location *
                   </label>
                   <Input
                     required
@@ -497,7 +497,7 @@ WTAC03,Wafy Training Academy Campus,WTAC,Ernakulam,Ernakulam,Kerala,contact@wtac
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold uppercase tracking-wider text-foreground">
-                  Official Email Address (Optional)
+                  Email Address (Optional)
                 </label>
                 <Input
                   type="email"
@@ -629,7 +629,7 @@ WTAC03,Wafy Training Academy Campus,WTAC,Ernakulam,Ernakulam,Kerala,contact@wtac
             </CardHeader>
             <CardContent className="space-y-4 pt-4 text-xs">
               <p className="text-muted-foreground leading-relaxed">
-                The College Admin account has been established. Provide these login details to the campus administration:
+                The College Admin account has been established. Provide these login details to the college administration:
               </p>
               <div className="p-3 rounded-md bg-muted/50 border border-border font-mono space-y-2">
                 <div>

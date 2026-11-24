@@ -22,7 +22,7 @@ export default async function CollegeListPage() {
               Affiliated Colleges List
             </h1>
             <p className="text-sm text-muted-foreground">
-              Official institutional directory of affiliated campuses, district centers, and contact records.
+              Institutional directory of affiliated colleges, district centers, and contact records.
             </p>
           </div>
 

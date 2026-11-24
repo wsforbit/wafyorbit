@@ -29,10 +29,10 @@ export default async function AdminCollegeListPage() {
                 <span className="text-xs text-muted-foreground font-mono">Affiliated Institutions</span>
               </div>
               <h1 className="text-2xl sm:text-4xl font-serif font-bold text-foreground mt-1">
-                Collegiate Campus Directory
+                Collegiate Directory
               </h1>
               <p className="text-sm text-muted-foreground mt-0.5">
-                Official registry of affiliated colleges, district centers, student enrolments, and designated orbit leaders.
+                Registry of affiliated colleges, district centers, student enrolments, and designated orbit leaders.
               </p>
             </div>
 

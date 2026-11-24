@@ -181,7 +181,7 @@ export function UnassignedStudentsModal({
                 Unassigned Scholars Directory
               </h2>
               <p className="text-xs text-muted-foreground">
-                Scholars currently without an active Orbit allocation, organized alphabetically by campus.
+                Scholars currently without an active Orbit allocation, organized alphabetically by college.
               </p>
             </div>
           </div>

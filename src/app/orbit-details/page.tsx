@@ -28,7 +28,7 @@ export default async function OrbitDetailsPage() {
       icon: GraduationCap,
       count: metrics.studentCount,
       countLabel: "Scholars",
-      description: "Secure student lookup portal to check your designated Orbit domain, affiliated campus, and academic records by CIC Number.",
+      description: "Secure student lookup portal to check your designated Orbit domain, affiliated college, and academic records by CIC Number.",
       badge: "Student Orbit Lookup",
     },
     {
@@ -37,7 +37,7 @@ export default async function OrbitDetailsPage() {
       icon: School,
       count: metrics.collegeCount,
       countLabel: "Affiliated Colleges",
-      description: "Complete index of member collegiate institutions, geographical campus locations, and regional administrative nodes.",
+      description: "Complete index of member collegiate institutions, geographical college locations, and regional administrative nodes.",
       badge: "Colleges Index",
     },
     {

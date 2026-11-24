@@ -59,18 +59,18 @@ const TEMPLATE_PRESETS: TemplatePreset[] = [
   {
     id: "portal_credentials",
     name: "🔑 Portal Login & Coordinator Credentials",
-    description: "Send official portal access credentials and coordinator instructions.",
-    subject: "Official Wafy Orbit Portal Access Credentials - {{name}} ({{affno}})",
+    description: "Send portal access credentials and coordinator instructions.",
+    subject: "Wafy Orbit Portal Access Credentials - {{name}} ({{affno}})",
     body: `Respected Principal / Institutional Coordinator,
 {{name}} ({{place}}, {{district}})
 
-We are pleased to inform you that your official institutional portal for the Wafy Orbit Academic & Regional Leadership System is now active.
+We are pleased to inform you that your institutional portal for the Wafy Orbit Academic & Regional Leadership System is now active.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 INSTITUTIONAL LOGIN CREDENTIALS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Campus Affiliation No: {{affno}}
-• Campus Short Name: {{short_name}}
+• College Affiliation No: {{affno}}
+• College Short Name: {{short_name}}
 • Portal Login URL: https://orbit.wafycic.com/auth/login
 • Authorized User ID / Email: {{portal_email}}
 • Default Portal Password: {{portal_password}}
@@ -81,27 +81,27 @@ INSTITUTIONAL LOGIN CREDENTIALS
 IMMEDIATE ACTION ITEMS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 1. Login to the portal using the credentials provided above.
-2. Review your campus scholar enrollment roster.
+2. Review your college scholar enrollment roster.
 3. Access the 'Update Student Orbit Assignments' console (https://orbit.wafycic.com/college/update-orbit) to assign unallocated scholars to their respective regional Orbits.
-4. Ensure all Thamheediyya & Aliya batch records are accurately verified.
+4. Ensure all Foundation, Thamheediyya, Aliya & PG batch records are accurately verified.
 
-For technical assistance or institutional inquiries, please reach out to central administration.
+For technical assistance or institutional inquiries, please reach out to wafy orbit administration.
 
 Warm regards,
-Central Administration
-Wafy Orbit Governance System
-Official Portal: https://orbit.wafycic.com`,
+Orbit Administration
+Wafy Orbit System
+Web Portal: https://orbit.wafycic.com`,
   },
   {
     id: "orbit_allocation_notice",
     name: "📋 Scholar Orbit Verification & Allocation Notice",
-    description: "Request campus authorities to complete pending orbit assignments.",
+    description: "Request college authorities to complete pending orbit assignments.",
     subject: "Urgent: Orbit Allocation & Scholar Verification Required - {{name}}",
     body: `Respected Authorities of {{name}} ({{affno}}),
 
 This is a scheduled notification from the Wafy Orbit Directorate regarding the regional orbit delegation for {{name}} in {{district}}.
 
-Currently, your institution has {{student_count}} registered scholars in the central registry. Please verify that each scholar from your campus is accurately mapped to their home regional Orbit.
+Currently, your institution has {{student_count}} registered scholars in the central registry. Please verify that each scholar from your college is accurately mapped to their home regional Orbit.
 
 Direct Link for Orbit Management:
 https://orbit.wafycic.com/college/update-orbit
@@ -114,22 +114,22 @@ https://orbit.wafycic.com`,
   },
   {
     id: "general_circular",
-    name: "📢 Official Circular & Academic Directive",
+    name: "📢 Circular & Academic Directive",
     description: "General circular to all affiliated college principals and coordinators.",
-    subject: "Official Directive for Affiliated Institutions - {{name}} ({{affno}})",
+    subject: "Directive for Affiliated Institutions - {{name}} ({{affno}})",
     body: `To,
-The Principal / Campus Coordinator,
+The Principal / College Coordinator,
 {{name}}
 {{place}}, {{district}} (Affiliation No: {{affno}})
 
-Subject: Official Academic Circular from Wafy Orbit Central Administration
+Subject: Academic Circular from Wafy Orbit Central Administration
 
 Dear Sir/Madam,
 
-Please find this official communication regarding upcoming regional academic and leadership programs for the current term.
+Please find this communication regarding upcoming regional academic and leadership programs for the current term.
 
 Summary for {{name}}:
-• Campus: {{short_name}} ({{affno}})
+• College: {{short_name}} ({{affno}})
 • Location: {{place}}, {{district}}
 • Scholar Strength: {{student_count}} Enrolled Scholars
 • Orbit Leadership Unit: {{leader_count}} Designated Leaders
@@ -448,7 +448,7 @@ export function CollegeMailMergeModal({
                   Mail Merge Engine
                 </Badge>
                 <Badge variant="secondary" className="text-[10px] font-mono">
-                  {selectedCollegesWithEmail.length} / {colleges.length} Campuses Selected
+                  {selectedCollegesWithEmail.length} / {colleges.length} Colleges Selected
                 </Badge>
               </div>
               <h2 className="text-lg sm:text-xl font-serif font-bold text-foreground mt-0.5">
@@ -619,7 +619,7 @@ export function CollegeMailMergeModal({
                 </div>
                 <Input
                   required
-                  placeholder="e.g. Official Portal Access Credentials - {{name}} ({{affno}})"
+                  placeholder="e.g. Portal Access Credentials - {{name}} ({{affno}})"
                   value={subjectTemplate}
                   onChange={(e) => setSubjectTemplate(e.target.value)}
                   className="h-10 text-xs sm:text-sm font-medium"
@@ -1175,7 +1175,7 @@ export function CollegeMailMergeModal({
         {/* ========================================================================= */}
         <div className="p-3 sm:p-4 border-t border-border bg-secondary/20 flex items-center justify-between text-xs">
           <div className="text-muted-foreground font-mono hidden sm:block">
-            Wafy Orbit Mail Merge Engine • {colleges.length} Total Campuses in Registry
+            Wafy Orbit Mail Merge Engine • {colleges.length} Total Colleges in Registry
           </div>
 
           <Button

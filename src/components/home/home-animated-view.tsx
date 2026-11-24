@@ -217,7 +217,7 @@ export function HomeAnimatedView({ metrics }: HomeAnimatedViewProps) {
                         {metrics.collegeCount.toLocaleString()}
                       </div>
                       <p className="text-xs text-muted-foreground mt-1">
-                        Campus centers and collegiate institutions
+                        College centers and collegiate institutions
                       </p>
                     </CardContent>
                   </Card>
@@ -273,7 +273,7 @@ export function HomeAnimatedView({ metrics }: HomeAnimatedViewProps) {
                     What is the Wafy Orbit System?
                   </h2>
                   <p className="text-muted-foreground leading-relaxed text-base">
-                    Wafy Orbit is an official student-led initiative established to connect, empower, and align Wafy scholars across their respective home regions. Functioning as a localized bridge between students, alumni, and the central institutional framework, Wafy Orbit channels academic energy and student leadership into regional engagement, community service, and public outreach.
+                    Wafy Orbit is an student-led initiative established to connect, empower, and align Wafy scholars across their respective home regions. Functioning as a localized bridge between students, alumni, and the central institutional framework, Wafy Orbit channels academic energy and student leadership into regional engagement, community service, and public outreach.
                   </p>
                   
                   {/* Three Value Pillars */}
@@ -285,7 +285,7 @@ export function HomeAnimatedView({ metrics }: HomeAnimatedViewProps) {
                       <div>
                         <h3 className="text-sm font-semibold text-foreground">Inter-Collegiate Collaboration</h3>
                         <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                          Connects students and faculties across diverse campuses within focused disciplines.
+                          Connects students and faculties across diverse colleges within focused disciplines.
                         </p>
                       </div>
                     </div>

@@ -961,7 +961,7 @@ export function DistrictDashboardClient({
                     {item.college?.name || item.affno}
                   </div>
                   <div className="text-[11px] text-muted-foreground">
-                    {item.college?.place ? `${item.college.place}, ${item.college.district || ""}` : "Campus Roster"}
+                    {item.college?.place ? `${item.college.place}, ${item.college.district || ""}` : "College Roster"}
                   </div>
                 </div>
               ))}
@@ -1005,7 +1005,7 @@ export function DistrictDashboardClient({
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] block font-mono uppercase">Campus College</span>
+                      <span className="text-[10px] block font-mono uppercase">College</span>
                       <span className="text-foreground font-medium">
                         {distLeaderStudent.college?.name || distLeaderStudent.affno || "—"}
                       </span>

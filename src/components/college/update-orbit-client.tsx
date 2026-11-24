@@ -466,7 +466,7 @@ export function UpdateOrbitClient({ college, initialStudents, activeOrbits }: Pr
                   onChange={(e) => setSelectedClass(e.target.value)}
                   className="h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-xs text-foreground shadow-2xs font-mono"
                 >
-                  <option value="ALL">All Classes in Campus ({availableClassesInCollege.length})</option>
+                  <option value="ALL">All Classes in College ({availableClassesInCollege.length})</option>
                   {availableClassesInCollege.map((cls) => (
                     <option key={cls} value={cls}>
                       {formatStudentClass(cls)} {cls !== formatStudentClass(cls) ? `(${cls})` : ""}

@@ -200,7 +200,7 @@ export function AdminDashboardClient({
             <div className="text-3xl font-serif font-bold text-foreground">
               {initialMetrics.collegeCount}
             </div>
-            <p className="text-[11px] text-muted-foreground mt-1">Registered collegiate campuses</p>
+            <p className="text-[11px] text-muted-foreground mt-1">Registered collegiate colleges</p>
           </CardContent>
         </Card>
 
@@ -297,7 +297,7 @@ export function AdminDashboardClient({
             <CardHeader>
               <CardTitle className="text-base">Affiliated Colleges Registry</CardTitle>
               <CardDescription className="text-xs">
-                Collegiate campuses connected to the central directory
+                Collegiate colleges connected to the central directory
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -327,7 +327,7 @@ export function AdminDashboardClient({
           <CardHeader>
             <CardTitle className="text-lg font-serif">Register New Affiliated College</CardTitle>
             <CardDescription className="text-xs">
-              Add a verified campus to the Wafy Orbit institutional network.
+              Add a verified college to the Wafy Orbit institutional network.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -365,7 +365,7 @@ export function AdminDashboardClient({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold uppercase tracking-wider text-foreground">
-                    Official Contact Email
+                    Contact Email
                   </label>
                   <Input name="contact_email" type="email" placeholder="principal@college.edu" disabled={isPending} />
                 </div>
@@ -428,7 +428,7 @@ export function AdminDashboardClient({
                     className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-2xs text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                     disabled={isPending}
                   >
-                    <option value="none">Central (All Campuses)</option>
+                    <option value="none">Central (All Colleges)</option>
                     {initialColleges.map((col) => (
                       <option key={col.id} value={col.id}>
                         {col.name} ({col.affno || col.id})

@@ -103,7 +103,7 @@ export function Header() {
   const adminSublinks = [
     { href: "/admin/dashboard", label: "Executive Dashboard", icon: LayoutDashboard, desc: "Live institutional metrics" },
     { href: "/admin/orbit", label: "Orbits & Bulk Upload", icon: Layers, desc: "List, single add & CSV import" },
-    { href: "/admin/college", label: "Colleges & Bulk Upload", icon: School, desc: "Campuses, single add & CSV import" },
+    { href: "/admin/college", label: "Colleges & Bulk Upload", icon: School, desc: "Colleges, single add & CSV import" },
     { href: "/admin/students", label: "Students & Bulk Upload", icon: GraduationCap, desc: "Scholars, single add & CSV import" },
     { href: "/admin/orbit-leaders", label: "Leadership Delegation", icon: Award, desc: "Orbit, District & Constituency" },
   ];

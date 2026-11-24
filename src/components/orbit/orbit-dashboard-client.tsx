@@ -295,7 +295,7 @@ export function OrbitDashboardClient({ orbit, members, leaders }: Props) {
             <div className="h-10 w-px bg-border" />
             <div className="text-center">
               <div className="text-2xl font-serif font-bold text-foreground">{representedCollegesMap.length}</div>
-              <div className="text-[10px] uppercase font-mono text-muted-foreground font-semibold">Campuses</div>
+              <div className="text-[10px] uppercase font-mono text-muted-foreground font-semibold">Colleges</div>
             </div>
             <div className="h-10 w-px bg-border" />
             <div className="text-center">
@@ -325,11 +325,11 @@ export function OrbitDashboardClient({ orbit, members, leaders }: Props) {
           </CardContent>
         </Card>
 
-        {/* Campuses Represented */}
+        {/* colleges Represented */}
         <Card className="border-border">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-mono uppercase text-muted-foreground font-semibold">
-              Campuses Represented
+              Colleges Represented
             </CardTitle>
             <School className="size-4 text-primary" />
           </CardHeader>
@@ -396,7 +396,7 @@ export function OrbitDashboardClient({ orbit, members, leaders }: Props) {
           }`}
         >
           <School className="size-4" />
-          <span>Represented Campuses ({representedCollegesMap.length})</span>
+          <span>Represented Colleges ({representedCollegesMap.length})</span>
         </button>
 
         <button
@@ -480,7 +480,7 @@ export function OrbitDashboardClient({ orbit, members, leaders }: Props) {
                   onChange={(e) => setSelectedCollegeFilter(e.target.value)}
                   className="h-9 rounded-md border border-input bg-background px-2.5 py-1 text-xs text-foreground shadow-2xs"
                 >
-                  <option value="ALL">All Campuses</option>
+                  <option value="ALL">All Colleges</option>
                   {representedCollegesMap.map((item) => (
                     <option key={item.affno} value={item.affno}>
                       {item.college ? item.college.name : item.affno}
@@ -694,13 +694,13 @@ export function OrbitDashboardClient({ orbit, members, leaders }: Props) {
       )}
 
       {/* ========================================================================= */}
-      {/* TAB 2: REPRESENTED CAMPUSES */}
+      {/* TAB 2: REPRESENTED colleges */}
       {/* ========================================================================= */}
       {activeTab === "colleges" && (
         <div className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg font-serif">Affiliated Campuses Represented</CardTitle>
+              <CardTitle className="text-lg font-serif">Affiliated colleges Represented</CardTitle>
               <CardDescription className="text-xs">
                 Collegiate institutions whose scholars are enrolled in this Orbit domain.
               </CardDescription>
@@ -743,7 +743,7 @@ export function OrbitDashboardClient({ orbit, members, leaders }: Props) {
                         }}
                         className="w-full text-xs h-7 mt-1"
                       >
-                        Filter Campus Scholars
+                        Filter College Scholars
                       </Button>
                     </div>
                   ))}
@@ -850,7 +850,7 @@ export function OrbitDashboardClient({ orbit, members, leaders }: Props) {
                       </Badge>
                     ))
                   ) : (
-                    <span className="text-xs text-muted-foreground italic">No official panchayaths tagged.</span>
+                    <span className="text-xs text-muted-foreground italic">No panchayaths tagged.</span>
                   )}
                 </div>
               </div>
@@ -1026,7 +1026,7 @@ export function OrbitDashboardClient({ orbit, members, leaders }: Props) {
               <div className="p-3 rounded-lg border border-border bg-card space-y-1">
                 <span className="text-[10px] font-mono uppercase text-muted-foreground block flex items-center gap-1">
                   <School className="size-3 text-primary" />
-                  Affiliated Campus Institution
+                  Affiliated College Institution
                 </span>
                 <div className="font-medium text-foreground text-sm">
                   {selectedStudentForModal.college

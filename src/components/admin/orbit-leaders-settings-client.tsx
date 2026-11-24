@@ -327,7 +327,7 @@ export function OrbitLeadersSettingsClient({
               <span>Orbit Leadership Delegation (Leader & Assistant Leader)</span>
             </CardTitle>
             <CardDescription className="text-xs">
-              Dropdown candidate lists display <strong>only registered scholars of that specific Orbit</strong> with stage and campus affiliation.
+              Dropdown candidate lists display <strong>only registered scholars of that specific Orbit</strong> with stage and college affiliation.
             </CardDescription>
           </CardHeader>
           <CardContent className="p-0">

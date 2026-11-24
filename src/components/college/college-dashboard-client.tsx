@@ -109,7 +109,7 @@ export function CollegeDashboardClient({ college, students, leaders }: Props) {
     setCurrentPage(1);
   }, [search, selectedClass, selectedOrbitFilter, assignmentFilter, pageSize, sortField, sortDirection]);
 
-  // Overall Campus Metrics
+  // Overall College Metrics
   const totalStudents = students.length;
   const assignedStudents = students.filter((s) => s.orbit_id && s.orbit_id !== "none");
   const assignedCount = assignedStudents.length;
@@ -296,7 +296,7 @@ export function CollegeDashboardClient({ college, students, leaders }: Props) {
     <div className="space-y-8">
       
       {/* ========================================================================= */}
-      {/* CAMPUS IDENTITY HEADER CARD */}
+      {/* College MPUS IDENTITY HEADER CARD */}
       {/* ========================================================================= */}
       <div className="rounded-xl border border-border/80 bg-card p-6 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -311,7 +311,7 @@ export function CollegeDashboardClient({ college, students, leaders }: Props) {
                 </Badge>
               )}
               <span className="text-xs text-muted-foreground font-mono">
-                Official Campus Portal
+                College Portal
               </span>
             </div>
 
@@ -377,7 +377,7 @@ export function CollegeDashboardClient({ college, students, leaders }: Props) {
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-serif font-bold text-foreground">{totalStudents}</div>
-            <p className="text-xs text-muted-foreground mt-1">Registered campus scholars</p>
+            <p className="text-xs text-muted-foreground mt-1">Registered College scholars</p>
           </CardContent>
         </Card>
 
@@ -435,7 +435,7 @@ export function CollegeDashboardClient({ college, students, leaders }: Props) {
         <Card className="border-border">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-mono uppercase text-muted-foreground font-semibold">
-              Campus Orbit Leaders
+              College Orbit Leaders
             </CardTitle>
             <Award className="size-4 text-secondary-foreground" />
           </CardHeader>
@@ -460,7 +460,7 @@ export function CollegeDashboardClient({ college, students, leaders }: Props) {
           }`}
         >
           <GraduationCap className="size-4" />
-          <span>Campus Scholars Roster ({students.length})</span>
+          <span>College Scholars Roster ({students.length})</span>
         </button>
 
         <button
@@ -496,12 +496,12 @@ export function CollegeDashboardClient({ college, students, leaders }: Props) {
           }`}
         >
           <Award className="size-4" />
-          <span>Campus Leadership ({leaders.length})</span>
+          <span>College Leadership ({leaders.length})</span>
         </button>
       </div>
 
       {/* ========================================================================= */}
-      {/* TAB 1: CAMPUS SCHOLARS ROSTER */}
+      {/* TAB 1: COLLEGE SCHOLARS ROSTER */}
       {/* ========================================================================= */}
       {activeTab === "students" && (
         <div className="space-y-4">
@@ -623,7 +623,7 @@ export function CollegeDashboardClient({ college, students, leaders }: Props) {
                           <div>
                             <div className="font-semibold text-xs">All Data (All Classes)</div>
                             <div className="text-[10px] text-muted-foreground group-hover:text-primary-foreground/80">
-                              Full campus roster with class sections
+                              Full college roster with class sections
                             </div>
                           </div>
                         </div>
@@ -867,7 +867,7 @@ export function CollegeDashboardClient({ college, students, leaders }: Props) {
             <CardHeader>
               <CardTitle className="text-lg font-serif">Academic Stage & Cohort Matrix</CardTitle>
               <CardDescription className="text-xs">
-                Distribution of campus scholars across academic stages, showing enrollment and Orbit engagement rates.
+                Distribution of college scholars across academic stages, showing enrollment and Orbit engagement rates.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -970,7 +970,7 @@ export function CollegeDashboardClient({ college, students, leaders }: Props) {
                       <TableHead>Orbit Domain</TableHead>
                       <TableHead>Jurisdiction Region</TableHead>
                       <TableHead className="text-center">Enrolled Scholars</TableHead>
-                      <TableHead className="text-center">Campus Leaders</TableHead>
+                      <TableHead className="text-center">College Leaders</TableHead>
                       <TableHead className="text-right">Action</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -1031,13 +1031,13 @@ export function CollegeDashboardClient({ college, students, leaders }: Props) {
       )}
 
       {/* ========================================================================= */}
-      {/* TAB 4: CAMPUS LEADERSHIP ROSTER */}
+      {/* TAB 4: College LEADERSHIP ROSTER */}
       {/* ========================================================================= */}
       {activeTab === "leaders" && (
         <div className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg font-serif">Campus Orbit Leadership Delegation</CardTitle>
+              <CardTitle className="text-lg font-serif">College Orbit Leadership Delegation</CardTitle>
               <CardDescription className="text-xs">
                 Scholars from this college currently serving as primary Orbit Leaders or Assistant Leaders across the state.
               </CardDescription>

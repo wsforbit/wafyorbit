@@ -1127,7 +1127,7 @@ export function OrbitLeadersListClient({
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] block font-mono uppercase">College Campus</span>
+                      <span className="text-[10px] block font-mono uppercase">College</span>
                       <span className="text-foreground">
                         {selectedDistrictForModal.leader.college_name || "—"}
                       </span>
@@ -1224,7 +1224,7 @@ export function OrbitLeadersListClient({
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] block font-mono uppercase">College Campus</span>
+                      <span className="text-[10px] block font-mono uppercase">College</span>
                       <span className="text-foreground">
                         {selectedConstForModal.leader.college_name || "—"}
                       </span>

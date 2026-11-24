@@ -75,7 +75,7 @@ export function FindOrbitClient() {
             Find Your Orbit Allocation
           </CardTitle>
           <CardDescription className="text-xs sm:text-sm max-w-md mx-auto leading-relaxed">
-            Enter your unique <strong>CIC Number</strong> below to look up your designated orbit, campus affiliation, and academic records.
+            Enter your unique <strong>CIC Number</strong> below to look up your designated orbit, college affiliation, and academic records.
           </CardDescription>
         </CardHeader>
 
@@ -141,7 +141,7 @@ export function FindOrbitClient() {
                 {errorMessage}
               </p>
               <div className="text-[11px] text-muted-foreground pt-2 space-y-1">
-                <p>• Make sure you entered your official CIC Number (e.g. <code className="font-mono font-semibold text-foreground">16828</code>).</p>
+                <p>• Make sure you entered your CIC Number (e.g. <code className="font-mono font-semibold text-foreground">16828</code>).</p>
                 <p>• If your admission was recently completed, check with your college coordinator to confirm your batch enrollment.</p>
               </div>
             </div>
@@ -269,7 +269,7 @@ export function FindOrbitClient() {
                 <div className="flex items-center justify-between">
                   <div className="font-serif font-bold text-sm text-foreground flex items-center gap-2">
                     <School className="size-4 text-primary" />
-                    <span>Affiliated College Campus</span>
+                    <span>Affiliated College</span>
                   </div>
                   {result.college?.affno && (
                     <Badge variant="outline" className="text-[10px] font-mono">
@@ -286,7 +286,7 @@ export function FindOrbitClient() {
 
                     <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground pt-1">
                       <div>
-                        <span className="text-[10px] block font-mono uppercase text-muted-foreground/80">Campus Code</span>
+                        <span className="text-[10px] block font-mono uppercase text-muted-foreground/80">College Code</span>
                         <span className="font-medium text-foreground font-mono">{result.college.short_name || "—"}</span>
                       </div>
                       <div>
@@ -294,7 +294,7 @@ export function FindOrbitClient() {
                         <span className="font-medium text-foreground font-mono">{result.college.affno}</span>
                       </div>
                       <div>
-                        <span className="text-[10px] block font-mono uppercase text-muted-foreground/80">Campus Location</span>
+                        <span className="text-[10px] block font-mono uppercase text-muted-foreground/80">College Location</span>
                         <span className="font-medium text-foreground">{result.college.place}</span>
                       </div>
                       <div>
@@ -306,7 +306,7 @@ export function FindOrbitClient() {
                 ) : (
                   <div className="space-y-2 py-2">
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                      No campus affiliation record linked.
+                      No college affiliation record linked.
                     </p>
                   </div>
                 )}
@@ -360,11 +360,11 @@ export function FindOrbitClient() {
             How to Look Up Your Orbit
           </h3>
           <p className="text-xs text-muted-foreground max-w-md mx-auto leading-relaxed">
-            1. Obtain your official <strong>CIC Number</strong> from your affiliated college identity card or registration documents.
+            1. Obtain your <strong>CIC Number</strong> from your affiliated college identity card or registration documents.
             <br />
             2. Enter your CIC Number in the search bar above and click <strong>Search Orbit</strong>.
             <br />
-            3. Your assigned Orbit domain, campus center, and regional student coordinator links will be displayed instantly.
+            3. Your assigned Orbit domain, college center, and regional student coordinator links will be displayed instantly.
           </p>
         </Card>
       )}

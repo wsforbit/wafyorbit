@@ -26,7 +26,7 @@ export function Footer() {
             </div>
             <p className="text-sm text-muted-foreground max-w-md leading-relaxed">
               An institutional digital ecosystem synchronizing academic orbits, affiliated
-              campuses, leadership circles, and enrolled scholars under the Wafy Institution.
+              colleges, leadership circles, and enrolled scholars under the Wafy Institution.
             </p>
           </div>
 

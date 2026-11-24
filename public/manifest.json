@@ -1,7 +1,7 @@
 {
   "name": "Wafy Orbit Portal",
   "short_name": "Wafy Orbit",
-  "description": "Official institutional portal for Wafy students, academic orbits, affiliated colleges, district leaders, and constituency delegations.",
+  "description": "Orbit portal for Wafy students, affiliated colleges, orbit leaders, constituency and district leaders.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

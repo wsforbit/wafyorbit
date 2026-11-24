@@ -164,7 +164,7 @@ export default async function AdminDashboardPage() {
                 <div className="text-3xl font-serif font-bold text-foreground">
                   {stats.collegeTotalCount.toLocaleString()}
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">Affiliated campus centers</p>
+                <p className="text-xs text-muted-foreground mt-1">Affiliated college centers</p>
               </CardContent>
             </Card>
 
@@ -265,7 +265,7 @@ export default async function AdminDashboardPage() {
                   <div className="size-9 rounded-md bg-primary/10 flex items-center justify-center text-primary">
                     <School className="size-5" />
                   </div>
-                  <div className="font-serif font-bold text-base text-foreground">Colleges & Campuses</div>
+                  <div className="font-serif font-bold text-base text-foreground">Colleges</div>
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     Affiliation numbers, student counts, single form entry, and bulk CSV import with college logins.
                   </p>

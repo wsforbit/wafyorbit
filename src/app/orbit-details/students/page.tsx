@@ -19,7 +19,7 @@ export default function FindOrbitPage() {
               Find Your Orbit
             </h1>
             <p className="text-sm text-muted-foreground">
-              Look up your assigned Orbit domain, affiliated campus center, and academic standing by entering your CIC Number.
+              Look up your assigned Orbit domain, affiliated college center, and academic standing by entering your CIC Number.
             </p>
           </div>
 

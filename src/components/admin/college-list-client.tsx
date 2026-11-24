@@ -222,7 +222,7 @@ export function CollegeListClient({ initialColleges }: Props) {
                 <span>Showing <strong>{processedColleges.length}</strong> of <strong>{initialColleges.length}</strong> colleges (Sorted by <strong>{sortField}</strong> {sortDirection.toUpperCase()})</span>
               </div>
               <span className="text-[10px] text-primary font-semibold uppercase">
-                ● Live Campus Directory
+                ● Live College Directory
               </span>
             </div>
           </CardContent>
@@ -449,7 +449,7 @@ export function CollegeListClient({ initialColleges }: Props) {
               <div className="space-y-2">
                 <div className="font-semibold text-foreground flex items-center gap-1.5">
                   <MapPin className="size-3.5 text-primary" />
-                  <span>Campus Location</span>
+                  <span>College Location</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-muted-foreground">
                   <div>
@@ -476,7 +476,7 @@ export function CollegeListClient({ initialColleges }: Props) {
                 </div>
               )}
 
-              {/* Campus Statistics */}
+              {/* college Statistics */}
               <div className="space-y-2 pt-2 border-t border-border">
                 <span className="text-[10px] font-mono uppercase text-muted-foreground block">
                   Institutional Metrics

@@ -603,7 +603,7 @@ export async function getUnassignedStudentsGroupedByCollege(): Promise<{
 
     unassignedStudents.forEach((student) => {
       const aff = (student.affno || student.college?.affno || "UNSPECIFIED").trim();
-      const colName = (student.college?.name || (aff !== "UNSPECIFIED" ? `College (${aff})` : "Independent / Unassigned Campus")).trim();
+      const colName = (student.college?.name || (aff !== "UNSPECIFIED" ? `College (${aff})` : "Independent / Unassigned College")).trim();
       const shortName = student.college?.short_name || colName;
       const place = student.college?.place || student.place || "—";
       const district = student.college?.district || student.district || "—";

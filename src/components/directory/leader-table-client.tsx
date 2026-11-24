@@ -388,7 +388,7 @@ export function LeaderTableClient({
                             </div>
                             <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                               <School className="size-3 shrink-0" />
-                              <span className="truncate">{leader.college_name || "Affiliated Campus"}</span>
+                              <span className="truncate">{leader.college_name || "Affiliated College"}</span>
                               {leader.affno && (
                                 <span className="font-mono text-[10px]">({leader.affno})</span>
                               )}
@@ -417,7 +417,7 @@ export function LeaderTableClient({
                             </div>
                             <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                               <School className="size-3 shrink-0" />
-                              <span className="truncate">{asst.college_name || "Affiliated Campus"}</span>
+                              <span className="truncate">{asst.college_name || "Affiliated College"}</span>
                               {asst.affno && (
                                 <span className="font-mono text-[10px]">({asst.affno})</span>
                               )}

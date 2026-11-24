@@ -38,7 +38,7 @@ export default async function AdminCollegeSettingsPage() {
                 College Configuration & Provisioning
               </h1>
               <p className="text-sm text-muted-foreground mt-0.5">
-                Register campuses with automated college auth accounts, import CSV records, or update institutional details.
+                Register colleges with automated college auth accounts, import CSV records, or update institutional details.
               </p>
             </div>
           </div>

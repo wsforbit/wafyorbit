@@ -2,6 +2,9 @@
  * Wafy Orbit Class Code to Human-Readable Academic Stage Mapping
  * 
  * Mapping:
+ * F1 -> 8th Standard
+ * F2 -> 9th Standard
+ * F3 -> 10th Standard
  * 1  -> Thamheediyya-1
  * 2  -> Thamheediyya-2
  * 3  -> Aliya-1
@@ -10,12 +13,12 @@
  * 6  -> Aliya-4
  * 7  -> PG-1
  * 8  -> PG-2
- * F1 -> 10th Standard
- * F2 -> 9th Standard
- * F3 -> 8th Standard
  */
 
 export const CLASS_STAGE_MAP: Record<string, string> = {
+  "F1": "8th Standard",
+  "F2": "9th Standard",
+  "F3": "10th Standard",
   "1": "Thamheediyya-1",
   "2": "Thamheediyya-2",
   "3": "Aliya-1",
@@ -24,12 +27,12 @@ export const CLASS_STAGE_MAP: Record<string, string> = {
   "6": "Aliya-4",
   "7": "PG-1",
   "8": "PG-2",
-  "F1": "10th Standard",
-  "F2": "9th Standard",
-  "F3": "8th Standard",
 };
 
 export const CLASS_OPTIONS = [
+  { code: "F1", label: "8th Standard (F1)" },
+  { code: "F2", label: "9th Standard (F2)" },
+  { code: "F3", label: "10th Standard (F3)" },
   { code: "1", label: "Thamheediyya-1 (1)" },
   { code: "2", label: "Thamheediyya-2 (2)" },
   { code: "3", label: "Aliya-1 (3)" },
@@ -38,9 +41,6 @@ export const CLASS_OPTIONS = [
   { code: "6", label: "Aliya-4 (6)" },
   { code: "7", label: "PG-1 (7)" },
   { code: "8", label: "PG-2 (8)" },
-  { code: "F1", label: "10th Standard (F1)" },
-  { code: "F2", label: "9th Standard (F2)" },
-  { code: "F3", label: "8th Standard (F3)" },
 ];
 
 /**

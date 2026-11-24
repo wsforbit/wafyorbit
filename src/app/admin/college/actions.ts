@@ -15,7 +15,7 @@ export interface CollegeFormPayload {
 
 /**
  * Extracts the first word of the short_name column (before any space or comma)
- * Example: "WASC Campus" -> "wasc", "WICC, Calicut" -> "wicc"
+ * Example: "WASC college" -> "wasc", "WICC, Calicut" -> "wicc"
  */
 function extractFirstWord(text: string): string {
   if (!text) return "college";

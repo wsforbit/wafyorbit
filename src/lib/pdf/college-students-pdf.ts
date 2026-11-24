@@ -129,8 +129,8 @@ export async function downloadCollegeStudentsPDF({
   doc.setTextColor(37, 99, 235); // primary blue
 
   const reportSubtitle = isAll
-    ? "OFFICIAL CAMPUS SCHOLARS DIRECTORY — ALL CLASSES"
-    : `OFFICIAL CLASS ROSTER — ${formatStudentClass(targetClass).toUpperCase()}`;
+    ? "COLLEGE SCHOLARS DIRECTORY — ALL CLASSES"
+    : `CLASS ROSTER — ${formatStudentClass(targetClass).toUpperCase()}`;
   doc.text(reportSubtitle, marginX, currentY);
 
   // Date & Generation Timestamp (Right-aligned)
@@ -200,7 +200,7 @@ export async function downloadCollegeStudentsPDF({
   doc.setFontSize(6.5);
   doc.setTextColor(71, 85, 105);
   doc.text(
-    isAll ? "Distinct Batches in Campus" : "Designated Class Stage",
+    isAll ? "Distinct Batches in College" : "Designated Class Stage",
     box2X + 3.5,
     currentY + 8.8
   );
@@ -339,7 +339,7 @@ export async function downloadCollegeStudentsPDF({
     doc.setFontSize(6.5);
     doc.setTextColor(148, 163, 184); // slate-400
     doc.text(
-      `${college.name} [AFF: ${college.affno}] • Official Campus Scholars Directory`,
+      `${college.name} [AFF: ${college.affno}] • College Scholars Directory`,
       marginX,
       pageHeight - 5.5
     );
