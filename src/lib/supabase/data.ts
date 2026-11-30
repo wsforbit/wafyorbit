@@ -445,6 +445,13 @@ export async function getDistrictLeadershipData(): Promise<DistrictLeadershipRec
         orbit_count: orbitsInDist.length,
         student_count: eligibleStudents.length,
         eligible_students: eligibleStudents,
+        orbits: orbitsInDist.map((o) => ({
+          id: o.id,
+          name: o.name,
+          taluk: o.taluk,
+          status: o.status,
+          member_count: o.member_count,
+        })),
         leader: leaderInfo,
       });
     });
@@ -561,6 +568,13 @@ export async function getConstituencyLeadershipData(): Promise<ConstituencyLeade
         orbit_count: orbitsInConst.length,
         student_count: eligibleStudents.length,
         eligible_students: eligibleStudents,
+        orbits: orbitsInConst.map((o) => ({
+          id: o.id,
+          name: o.name,
+          taluk: o.taluk,
+          status: o.status,
+          member_count: o.member_count,
+        })),
         leader: leaderInfo,
       });
     });

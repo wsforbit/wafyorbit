@@ -166,6 +166,13 @@ export interface DistrictLeadershipRecord {
   orbit_count: number;
   student_count: number;
   eligible_students: Student[];
+  orbits?: {
+    id: string;
+    name: string;
+    taluk?: string;
+    status?: string;
+    member_count?: number;
+  }[];
   leader: {
     cicno: string;
     student_name: string;
@@ -188,6 +195,13 @@ export interface ConstituencyLeadershipRecord {
   orbit_count: number;
   student_count: number;
   eligible_students: Student[];
+  orbits?: {
+    id: string;
+    name: string;
+    taluk?: string;
+    status?: string;
+    member_count?: number;
+  }[];
   leader: {
     cicno: string;
     student_name: string;

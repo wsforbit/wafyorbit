@@ -65,6 +65,7 @@ export default async function ConstituencyDashboardPage() {
         .from("orbits")
         .select("*")
         .ilike("constituency", targetConstituency)
+        .eq("status", "active")
         .order("name", { ascending: true }),
       supabase
         .from("constituency_leaders")

@@ -275,6 +275,47 @@ export async function assignOrbitOrCollegeAction(
 }
 
 /**
+ * Bulk assigns orbits to multiple scholars based on location matching
+ */
+export async function bulkAssignOrbitsAction(
+  assignments: { cicno: string; orbit_id: string }[]
+) {
+  if (!assignments || assignments.length === 0) {
+    return { success: false, error: "No assignments provided." };
+  }
+
+  try {
+    const supabase = await createAdminClient();
+    const now = new Date().toISOString();
+
+    // Process in batches of 25 for fast parallel execution
+    const batchSize = 25;
+    for (let i = 0; i < assignments.length; i += batchSize) {
+      const chunk = assignments.slice(i, i + batchSize);
+      await Promise.all(
+        chunk.map((item) =>
+          supabase
+            .from("students")
+            .update({ orbit_id: item.orbit_id, updated_at: now })
+            .eq("cicno", item.cicno)
+        )
+      );
+    }
+
+    revalidatePath("/admin/students");
+    revalidatePath("/admin/students/settings");
+    revalidatePath("/admin/dashboard");
+    revalidatePath("/orbit-details/students");
+    revalidatePath("/");
+
+    return { success: true, count: assignments.length };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Failed to bulk allocate orbits.";
+    return { success: false, error: msg };
+  }
+}
+
+/**
  * Deletes a Student record
  */
 export async function deleteStudentAction(cicno: string) {

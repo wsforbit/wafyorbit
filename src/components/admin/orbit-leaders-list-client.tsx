@@ -10,6 +10,7 @@ import {
   MapPin,
   Compass,
   Eye,
+  EyeOff,
   X,
   RotateCcw,
   UserX,
@@ -17,6 +18,12 @@ import {
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
+  Copy,
+  Check,
+  Key,
+  Loader2,
+  FileSpreadsheet,
+  CheckCircle2,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -24,6 +31,11 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { formatStudentClass } from "@/lib/class-helper";
+import {
+  getAllLeadershipCredentialsAction,
+  type LeadershipCredentialsBundle,
+  type LeaderCredential,
+} from "@/app/admin/orbit-leaders/actions";
 import type {
   OrbitLeadershipRecord,
   DistrictLeadershipRecord,
@@ -77,6 +89,143 @@ export function OrbitLeadersListClient({
   const [selectedOrbitForModal, setSelectedOrbitForModal] = useState<OrbitLeadershipRecord | null>(null);
   const [selectedDistrictForModal, setSelectedDistrictForModal] = useState<DistrictLeadershipRecord | null>(null);
   const [selectedConstForModal, setSelectedConstForModal] = useState<ConstituencyLeadershipRecord | null>(null);
+
+  // Credentials & Copy State
+  const [cachedCredentials, setCachedCredentials] = useState<LeadershipCredentialsBundle | null>(null);
+  const [isFetchingCredentials, setIsFetchingCredentials] = useState(false);
+  const [copiedType, setCopiedType] = useState<"orbit" | "district" | "constituency" | null>(null);
+  const [credentialsModalOpen, setCredentialsModalOpen] = useState(false);
+  const [credModalTab, setCredModalTab] = useState<"orbit" | "district" | "constituency">("orbit");
+  const [credSearch, setCredSearch] = useState("");
+  const [copiedItemEmail, setCopiedItemEmail] = useState<string | null>(null);
+  const [showPasswordsInModal, setShowPasswordsInModal] = useState(false);
+
+  // Helper to fetch credentials
+  const fetchCredentialsBundle = async (): Promise<LeadershipCredentialsBundle | null> => {
+    if (cachedCredentials) return cachedCredentials;
+    setIsFetchingCredentials(true);
+    try {
+      const res = await getAllLeadershipCredentialsAction();
+      if (res.success && res.data) {
+        setCachedCredentials(res.data);
+        return res.data;
+      } else {
+        alert("Failed to load credentials: " + (res.error || "Unknown error"));
+        return null;
+      }
+    } catch (err) {
+      console.error("Error fetching credentials:", err);
+      alert("Error fetching credentials.");
+      return null;
+    } finally {
+      setIsFetchingCredentials(false);
+    }
+  };
+
+  // Copy full credential list as readable text
+  const handleCopyCredentials = async (type: "orbit" | "district" | "constituency") => {
+    const bundle = await fetchCredentialsBundle();
+    if (!bundle) return;
+
+    let textToCopy = "";
+    if (type === "orbit") {
+      textToCopy = [
+        "==================================================",
+        "WAFY ORBIT — ORBIT LEADERS LOGIN CREDENTIALS",
+        `Total Orbits: ${bundle.orbits.length}`,
+        "==================================================",
+        "",
+        ...bundle.orbits.map(
+          (o, idx) =>
+            `${idx + 1}. Orbit: ${o.name} (ID: ${o.id})\n   Email: ${o.email}\n   Password: ${o.password}${
+              o.district ? `\n   District: ${o.district}` : ""
+            }\n`
+        ),
+        "==================================================",
+      ].join("\n");
+    } else if (type === "district") {
+      textToCopy = [
+        "==================================================",
+        "WAFY ORBIT — DISTRICT LEADERS LOGIN CREDENTIALS",
+        `Total Active Districts: ${bundle.districts.length}`,
+        "==================================================",
+        "",
+        ...bundle.districts.map(
+          (d, idx) =>
+            `${idx + 1}. District: ${d.name}\n   Email: ${d.email}\n   Password: ${d.password}\n   Active Orbits: ${
+              d.activeCount
+            }\n`
+        ),
+        "==================================================",
+      ].join("\n");
+    } else if (type === "constituency") {
+      textToCopy = [
+        "==================================================",
+        "WAFY ORBIT — CONSTITUENCY LEADERS LOGIN CREDENTIALS",
+        `Total Constituencies: ${bundle.constituencies.length} (Malappuram)`,
+        "==================================================",
+        "",
+        ...bundle.constituencies.map(
+          (c, idx) =>
+            `${idx + 1}. Constituency: ${c.name}\n   Email: ${c.email}\n   Password: ${c.password}\n   Active Orbits: ${
+              c.activeCount
+            }\n`
+        ),
+        "==================================================",
+      ].join("\n");
+    }
+
+    try {
+      await navigator.clipboard.writeText(textToCopy);
+      setCopiedType(type);
+      setTimeout(() => setCopiedType(null), 3500);
+    } catch (err) {
+      console.error("Clipboard copy failed:", err);
+    }
+  };
+
+  // Copy full list as TSV / Table (Excel pasteable)
+  const handleCopyTSV = async (type: "orbit" | "district" | "constituency") => {
+    const bundle = await fetchCredentialsBundle();
+    if (!bundle) return;
+
+    let tsv = "";
+    if (type === "orbit") {
+      tsv = [
+        "ID\tOrbit Name\tDistrict\tEmail\tPassword",
+        ...bundle.orbits.map((o) => `${o.id}\t${o.name}\t${o.district || ""}\t${o.email}\t${o.password}`),
+      ].join("\n");
+    } else if (type === "district") {
+      tsv = [
+        "District Name\tActive Orbits\tEmail\tPassword",
+        ...bundle.districts.map((d) => `${d.name}\t${d.activeCount}\t${d.email}\t${d.password}`),
+      ].join("\n");
+    } else if (type === "constituency") {
+      tsv = [
+        "Constituency Name\tActive Orbits\tEmail\tPassword",
+        ...bundle.constituencies.map((c) => `${c.name}\t${c.activeCount}\t${c.email}\t${c.password}`),
+      ].join("\n");
+    }
+
+    try {
+      await navigator.clipboard.writeText(tsv);
+      setCopiedType(type);
+      setTimeout(() => setCopiedType(null), 3500);
+    } catch (err) {
+      console.error("Clipboard copy failed:", err);
+    }
+  };
+
+  // Copy single item email or pass
+  const handleCopySingleItem = async (text: string, identifier: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedItemEmail(identifier);
+      setTimeout(() => setCopiedItemEmail(null), 2500);
+    } catch (err) {
+      console.error("Single copy failed:", err);
+    }
+  };
 
   // Unique Districts from Orbit records
   const uniqueDistricts = useMemo(() => {
@@ -313,58 +462,171 @@ export function OrbitLeadersListClient({
     setVacancyFilter("ALL");
   };
 
+  // Filtered credentials list for Credentials Matrix Modal
+  const currentCredList = useMemo(() => {
+    if (!cachedCredentials) return [];
+    if (credModalTab === "orbit") return cachedCredentials.orbits;
+    if (credModalTab === "district") return cachedCredentials.districts;
+    return cachedCredentials.constituencies;
+  }, [cachedCredentials, credModalTab]);
+
+  const filteredCredList = useMemo(() => {
+    if (!credSearch.trim()) return currentCredList;
+    const q = credSearch.trim().toLowerCase();
+    return currentCredList.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.email.toLowerCase().includes(q) ||
+        (c.id && c.id.toLowerCase().includes(q)) ||
+        (c.district && c.district.toLowerCase().includes(q))
+    );
+  }, [currentCredList, credSearch]);
+
+  const totalCredCount = currentCredList.length;
+
   return (
     <div className="space-y-6">
       
       {/* ========================================================================= */}
-      {/* 3-TIER NAVIGATION TABS */}
+      {/* 3-TIER NAVIGATION TABS & DEDICATED LOGIN CREDENTIALS COPY TOOLBAR */}
       {/* ========================================================================= */}
-      <div className="flex items-center gap-2 overflow-x-auto border-b border-border pb-1">
-        <button
-          onClick={() => {
-            setActiveTab("orbit");
-            setSearch("");
-          }}
-          className={`px-4 py-2.5 rounded-md text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 ${
-            activeTab === "orbit"
-              ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-              : "text-muted-foreground hover:bg-muted"
-          }`}
-        >
-          <Layers className="size-4" />
-          <span>Orbit Leaders ({initialOrbitRecords.length} Orbits)</span>
-        </button>
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b border-border pb-2">
+        {/* Left: 3-TIER NAVIGATION TABS */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0">
+          <button
+            onClick={() => {
+              setActiveTab("orbit");
+              setSearch("");
+            }}
+            className={`px-4 py-2.5 rounded-md text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 shrink-0 cursor-pointer ${
+              activeTab === "orbit"
+                ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                : "text-muted-foreground hover:bg-muted"
+            }`}
+          >
+            <Layers className="size-4" />
+            <span>Orbit Leaders ({initialOrbitRecords.length})</span>
+          </button>
 
-        <button
-          onClick={() => {
-            setActiveTab("district");
-            setSearch("");
-          }}
-          className={`px-4 py-2.5 rounded-md text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 ${
-            activeTab === "district"
-              ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-              : "text-muted-foreground hover:bg-muted"
-          }`}
-        >
-          <MapPin className="size-4" />
-          <span>District Leaders ({initialDistrictRecords.length} Districts)</span>
-        </button>
+          <button
+            onClick={() => {
+              setActiveTab("district");
+              setSearch("");
+            }}
+            className={`px-4 py-2.5 rounded-md text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 shrink-0 cursor-pointer ${
+              activeTab === "district"
+                ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                : "text-muted-foreground hover:bg-muted"
+            }`}
+          >
+            <MapPin className="size-4" />
+            <span>District Leaders ({initialDistrictRecords.length})</span>
+          </button>
 
-        <button
-          onClick={() => {
-            setActiveTab("constituency");
-            setSearch("");
-          }}
-          className={`px-4 py-2.5 rounded-md text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 ${
-            activeTab === "constituency"
-              ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-              : "text-muted-foreground hover:bg-muted"
-          }`}
-        >
-          <Compass className="size-4" />
-          <span>Constituency Leaders ({initialConstituencyRecords.length} Malappuram)</span>
-        </button>
+          <button
+            onClick={() => {
+              setActiveTab("constituency");
+              setSearch("");
+            }}
+            className={`px-4 py-2.5 rounded-md text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 shrink-0 cursor-pointer ${
+              activeTab === "constituency"
+                ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                : "text-muted-foreground hover:bg-muted"
+            }`}
+          >
+            <Compass className="size-4" />
+            <span>Constituency Leaders ({initialConstituencyRecords.length})</span>
+          </button>
+        </div>
+
+        {/* Right: Separated Login Credentials Copy Actions */}
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          {/* Copy Orbit Logins */}
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={isFetchingCredentials}
+            onClick={() => handleCopyCredentials("orbit")}
+            className="h-8.5 text-xs gap-1.5 border-primary/30 hover:bg-primary/10 hover:border-primary text-foreground cursor-pointer font-medium shadow-2xs"
+            title="Copy login email and password for all Orbit Leaders"
+          >
+            {isFetchingCredentials ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : copiedType === "orbit" ? (
+              <Check className="size-3.5 text-emerald-500" />
+            ) : (
+              <Copy className="size-3.5 text-primary" />
+            )}
+            <span>{copiedType === "orbit" ? "Orbits Copied!" : `Copy Orbit Logins (${initialOrbitRecords.length})`}</span>
+          </Button>
+
+          {/* Copy District Logins */}
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={isFetchingCredentials}
+            onClick={() => handleCopyCredentials("district")}
+            className="h-8.5 text-xs gap-1.5 border-primary/30 hover:bg-primary/10 hover:border-primary text-foreground cursor-pointer font-medium shadow-2xs"
+            title="Copy login email and password for all District Leaders"
+          >
+            {isFetchingCredentials ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : copiedType === "district" ? (
+              <Check className="size-3.5 text-emerald-500" />
+            ) : (
+              <Copy className="size-3.5 text-primary" />
+            )}
+            <span>{copiedType === "district" ? "Districts Copied!" : `Copy District Logins (${initialDistrictRecords.length})`}</span>
+          </Button>
+
+          {/* Copy Constituency Logins */}
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={isFetchingCredentials}
+            onClick={() => handleCopyCredentials("constituency")}
+            className="h-8.5 text-xs gap-1.5 border-primary/30 hover:bg-primary/10 hover:border-primary text-foreground cursor-pointer font-medium shadow-2xs"
+            title="Copy login email and password for all Constituency Leaders"
+          >
+            {isFetchingCredentials ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : copiedType === "constituency" ? (
+              <Check className="size-3.5 text-emerald-500" />
+            ) : (
+              <Copy className="size-3.5 text-primary" />
+            )}
+            <span>{copiedType === "constituency" ? "Const. Copied!" : `Copy Const. Logins (${initialConstituencyRecords.length})`}</span>
+          </Button>
+
+          {/* View Logins Directory Modal */}
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              setCredModalTab(activeTab);
+              setCredentialsModalOpen(true);
+              fetchCredentialsBundle();
+            }}
+            className="h-8.5 text-xs gap-1.5 cursor-pointer font-medium"
+            title="View full credentials directory, search and copy individually or as table"
+          >
+            <Key className="size-3.5 text-primary" />
+            <span>View All Logins</span>
+          </Button>
+        </div>
       </div>
+
+      {/* Copied Feedback Toast Banner */}
+      {copiedType && (
+        <div className="flex items-center gap-2 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-lg text-emerald-600 dark:text-emerald-400 text-xs font-medium animate-in fade-in slide-in-from-top-1">
+          <CheckCircle2 className="size-4 shrink-0" />
+          <span>
+            {copiedType === "orbit" && `Copied all ${initialOrbitRecords.length} Orbit Leaders' names, login emails, and passwords to clipboard!`}
+            {copiedType === "district" && `Copied all ${initialDistrictRecords.length} District Leaders' names, login emails, and passwords to clipboard!`}
+            {copiedType === "constituency" && `Copied all ${initialConstituencyRecords.length} Constituency Leaders' names, login emails, and passwords to clipboard!`}
+          </span>
+        </div>
+      )}
 
       {/* ========================================================================= */}
       {/* STICKY FLOATING MULTI-FILTER CONTROL BAR */}
@@ -1144,6 +1406,42 @@ export function OrbitLeadersListClient({
                 )}
               </div>
 
+              {/* Affiliated Orbits in this District */}
+              <div className="p-3.5 rounded-lg bg-secondary/20 border border-border space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="font-serif font-bold text-sm text-foreground flex items-center gap-1.5">
+                    <Layers className="size-4 text-primary" />
+                    <span>Affiliated Orbits ({selectedDistrictForModal.orbits?.length || selectedDistrictForModal.orbit_count})</span>
+                  </div>
+                  <Badge variant="outline" className="text-[10px] font-mono">
+                    {selectedDistrictForModal.district} District
+                  </Badge>
+                </div>
+
+                {selectedDistrictForModal.orbits && selectedDistrictForModal.orbits.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
+                    {selectedDistrictForModal.orbits.map((orb) => (
+                      <div
+                        key={orb.id}
+                        className="flex items-center justify-between p-2 rounded-md bg-background border border-border/70 hover:border-primary/40 transition-colors text-xs"
+                      >
+                        <div className="min-w-0 pr-2">
+                          <p className="font-semibold text-foreground truncate">{orb.name}</p>
+                          {orb.taluk && (
+                            <p className="text-[10px] text-muted-foreground truncate">{orb.taluk} Taluk</p>
+                          )}
+                        </div>
+                        <Badge variant="secondary" className="text-[10px] font-mono shrink-0 font-bold">
+                          ID: {orb.id}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground italic py-2">No active orbits registered for this district.</p>
+                )}
+              </div>
+
               <div className="pt-2 flex justify-end">
                 <Button
                   variant="outline"
@@ -1151,7 +1449,7 @@ export function OrbitLeadersListClient({
                   onClick={() => setSelectedDistrictForModal(null)}
                   className="text-xs"
                 >
-                  Close Roster
+                  Close
                 </Button>
               </div>
             </CardContent>
@@ -1241,6 +1539,42 @@ export function OrbitLeadersListClient({
                 )}
               </div>
 
+              {/* Affiliated Orbits in this Constituency */}
+              <div className="p-3.5 rounded-lg bg-secondary/20 border border-border space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="font-serif font-bold text-sm text-foreground flex items-center gap-1.5">
+                    <Layers className="size-4 text-primary" />
+                    <span>Constituency Orbits ({selectedConstForModal.orbits?.length || selectedConstForModal.orbit_count})</span>
+                  </div>
+                  <Badge variant="outline" className="text-[10px] font-mono">
+                    {selectedConstForModal.constituency}
+                  </Badge>
+                </div>
+
+                {selectedConstForModal.orbits && selectedConstForModal.orbits.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
+                    {selectedConstForModal.orbits.map((orb) => (
+                      <div
+                        key={orb.id}
+                        className="flex items-center justify-between p-2 rounded-md bg-background border border-border/70 hover:border-primary/40 transition-colors text-xs"
+                      >
+                        <div className="min-w-0 pr-2">
+                          <p className="font-semibold text-foreground truncate">{orb.name}</p>
+                          {orb.taluk && (
+                            <p className="text-[10px] text-muted-foreground truncate">{orb.taluk} Taluk</p>
+                          )}
+                        </div>
+                        <Badge variant="secondary" className="text-[10px] font-mono shrink-0 font-bold">
+                          ID: {orb.id}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground italic py-2">No active orbits registered for this constituency.</p>
+                )}
+              </div>
+
               <div className="pt-2 flex justify-end">
                 <Button
                   variant="outline"
@@ -1248,7 +1582,240 @@ export function OrbitLeadersListClient({
                   onClick={() => setSelectedConstForModal(null)}
                   className="text-xs"
                 >
-                  Close Roster
+                  Close
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* 4. CREDENTIALS DIRECTORY MODAL */}
+      {/* ========================================================================= */}
+      {credentialsModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+          <Card className="w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl border-border bg-card">
+            <CardHeader className="flex flex-row items-center justify-between pb-3 border-b border-border shrink-0">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <Badge variant="default" className="text-[10px] font-mono uppercase">
+                    Admin Directory
+                  </Badge>
+                  <span className="text-xs text-muted-foreground font-mono">Login Credentials Matrix</span>
+                </div>
+                <CardTitle className="text-xl font-serif">
+                  Leadership Authentication Credentials
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Separated login credentials for Orbit Leaders, District Leaders, and Constituency Leaders.
+                </CardDescription>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setCredentialsModalOpen(false)}
+                aria-label="Close"
+              >
+                <X className="size-4" />
+              </Button>
+            </CardHeader>
+
+            <CardContent className="p-4 sm:p-6 space-y-4 flex-1 overflow-hidden flex flex-col">
+              {/* Category Selector Tabs */}
+              <div className="flex items-center justify-between gap-2 border-b border-border pb-2 shrink-0 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant={credModalTab === "orbit" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => {
+                      setCredModalTab("orbit");
+                      setCredSearch("");
+                    }}
+                    className="h-8 text-xs gap-1.5 cursor-pointer"
+                  >
+                    <Layers className="size-3.5" />
+                    <span>Orbits ({cachedCredentials?.orbits.length || initialOrbitRecords.length})</span>
+                  </Button>
+                  <Button
+                    variant={credModalTab === "district" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => {
+                      setCredModalTab("district");
+                      setCredSearch("");
+                    }}
+                    className="h-8 text-xs gap-1.5 cursor-pointer"
+                  >
+                    <MapPin className="size-3.5" />
+                    <span>Districts ({cachedCredentials?.districts.length || initialDistrictRecords.length})</span>
+                  </Button>
+                  <Button
+                    variant={credModalTab === "constituency" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => {
+                      setCredModalTab("constituency");
+                      setCredSearch("");
+                    }}
+                    className="h-8 text-xs gap-1.5 cursor-pointer"
+                  >
+                    <Compass className="size-3.5" />
+                    <span>Constituencies ({cachedCredentials?.constituencies.length || initialConstituencyRecords.length})</span>
+                  </Button>
+                </div>
+
+                {/* Batch Action Buttons inside Modal */}
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowPasswordsInModal(!showPasswordsInModal)}
+                    className="h-8 text-xs gap-1 cursor-pointer"
+                  >
+                    {showPasswordsInModal ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+                    <span>{showPasswordsInModal ? "Hide Passwords" : "Show Passwords"}</span>
+                  </Button>
+
+                  <Button
+                    variant="default"
+                    size="sm"
+                    disabled={isFetchingCredentials}
+                    onClick={() => handleCopyCredentials(credModalTab)}
+                    className="h-8 text-xs gap-1.5 cursor-pointer"
+                  >
+                    {copiedType === credModalTab ? (
+                      <Check className="size-3.5 text-emerald-400" />
+                    ) : (
+                      <Copy className="size-3.5" />
+                    )}
+                    <span>{copiedType === credModalTab ? "Copied!" : "Copy All as Text"}</span>
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={isFetchingCredentials}
+                    onClick={() => handleCopyTSV(credModalTab)}
+                    className="h-8 text-xs gap-1.5 cursor-pointer"
+                    title="Copy formatted as table for pasting into Excel / Sheets"
+                  >
+                    <FileSpreadsheet className="size-3.5 text-primary" />
+                    <span>Copy Table (Excel)</span>
+                  </Button>
+                </div>
+              </div>
+
+              {/* Modal Search Input */}
+              <div className="relative shrink-0">
+                <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+                <Input
+                  placeholder={`Search ${credModalTab} credentials by name, email, or ID...`}
+                  value={credSearch}
+                  onChange={(e) => setCredSearch(e.target.value)}
+                  className="pl-9 h-9 text-xs"
+                />
+              </div>
+
+              {/* Credentials Table / List */}
+              <div className="flex-1 overflow-y-auto border border-border rounded-lg">
+                {isFetchingCredentials ? (
+                  <div className="flex flex-col items-center justify-center p-12 space-y-2 text-muted-foreground text-xs">
+                    <Loader2 className="size-6 animate-spin text-primary" />
+                    <span>Loading leadership credentials...</span>
+                  </div>
+                ) : (
+                  <Table>
+                    <TableHeader className="bg-muted/50 sticky top-0 z-10">
+                      <TableRow>
+                        <TableHead className="w-12 text-xs">#</TableHead>
+                        <TableHead className="text-xs">
+                          {credModalTab === "orbit" ? "Orbit Name" : credModalTab === "district" ? "District" : "Constituency"}
+                        </TableHead>
+                        <TableHead className="text-xs">Login Email</TableHead>
+                        <TableHead className="text-xs">Password</TableHead>
+                        <TableHead className="text-right text-xs w-28">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredCredList.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={5} className="text-center py-8 text-muted-foreground text-xs">
+                            No credentials matching &quot;{credSearch}&quot;
+                          </TableCell>
+                        </TableRow>
+                      ) : (
+                        filteredCredList.map((item, idx) => {
+                          const itemKey = `${credModalTab}-${item.email}`;
+                          const isCopied = copiedItemEmail === itemKey;
+                          return (
+                            <TableRow key={item.email} className="hover:bg-muted/30">
+                              <TableCell className="text-xs font-mono text-muted-foreground">
+                                {idx + 1}
+                              </TableCell>
+                              <TableCell className="font-semibold text-foreground text-xs">
+                                <div>
+                                  <span>{item.name}</span>
+                                  {item.id && (
+                                    <span className="text-[10px] font-mono text-muted-foreground ml-1.5 font-normal">
+                                      (ID: {item.id})
+                                    </span>
+                                  )}
+                                  {item.district && credModalTab === "orbit" && (
+                                    <span className="block text-[10px] font-normal text-muted-foreground">
+                                      {item.district}
+                                    </span>
+                                  )}
+                                  {item.activeCount !== undefined && (
+                                    <span className="block text-[10px] font-normal text-muted-foreground">
+                                      {item.activeCount} active {item.activeCount === 1 ? "orbit" : "orbits"}
+                                    </span>
+                                  )}
+                                </div>
+                              </TableCell>
+                              <TableCell className="font-mono text-xs text-primary font-medium">
+                                {item.email}
+                              </TableCell>
+                              <TableCell className="font-mono text-xs font-semibold text-foreground">
+                                {showPasswordsInModal ? item.password : "••••••••••••"}
+                              </TableCell>
+                              <TableCell className="text-right">
+                                <div className="flex items-center justify-end gap-1">
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleCopySingleItem(`${item.name} | ${item.email} | ${item.password}`, itemKey)}
+                                    className="h-7 px-2 text-[11px] gap-1 cursor-pointer"
+                                    title="Copy single line login info"
+                                  >
+                                    {isCopied ? (
+                                      <Check className="size-3 text-emerald-500" />
+                                    ) : (
+                                      <Copy className="size-3" />
+                                    )}
+                                    <span>{isCopied ? "Copied" : "Copy"}</span>
+                                  </Button>
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })
+                      )}
+                    </TableBody>
+                  </Table>
+                )}
+              </div>
+
+              {/* Modal Footer */}
+              <div className="flex items-center justify-between pt-2 border-t border-border shrink-0 text-xs text-muted-foreground">
+                <span>
+                  Showing {filteredCredList.length} of {totalCredCount} accounts
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCredentialsModalOpen(false)}
+                  className="text-xs cursor-pointer"
+                >
+                  Close
                 </Button>
               </div>
             </CardContent>

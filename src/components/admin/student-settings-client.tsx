@@ -23,6 +23,9 @@ import {
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
+  Check,
+  Zap,
+  Filter,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
@@ -37,8 +40,10 @@ import {
   updateStudentAction,
   deleteStudentAction,
   assignOrbitOrCollegeAction,
+  bulkAssignOrbitsAction,
   type StudentFormPayload,
 } from "@/app/admin/students/actions";
+import { buildLocationMatcher, type OrbitLocationMatch } from "@/lib/location-matcher";
 import type { Student, Orbit, College } from "@/types/database.types";
 
 interface Props {
@@ -99,6 +104,11 @@ CIC2025003,Hassan Munir,7,Aluva,Aluva Municipality,683101,9876543214,9876543214,
   const [registryPage, setRegistryPage] = useState<number>(1);
   const [registryPageSize, setRegistryPageSize] = useState<number>(50);
 
+  // Unassigned Allocations Filter & Search State
+  const [unassignedFilter, setUnassignedFilter] = useState<"ALL" | "MATCHED" | "UNMATCHED">("ALL");
+  const [unassignedSearch, setUnassignedSearch] = useState("");
+  const [showBulkConfirmModal, setShowBulkConfirmModal] = useState(false);
+
   // Unassigned Allocations Pagination State
   const [unassignedPage, setUnassignedPage] = useState<number>(1);
   const [unassignedPageSize, setUnassignedPageSize] = useState<number>(50);
@@ -114,6 +124,65 @@ CIC2025003,Hassan Munir,7,Aluva,Aluva Municipality,683101,9876543214,9876543214,
       (s) => !s.orbit_id || !s.affno || s.orbit_id === "none" || s.affno === "none"
     );
   }, [initialStudents]);
+
+  // Location Matcher Engine
+  const locationMatcher = useMemo(() => {
+    return buildLocationMatcher(initialStudents, orbits);
+  }, [initialStudents, orbits]);
+
+  // Pre-calculate location matches for unassigned students
+  const studentMatchesMap = useMemo(() => {
+    const map = new Map<string, OrbitLocationMatch | null>();
+    unassignedStudents.forEach((s) => {
+      const cic = s.cicno || s.id || "";
+      if (!s.orbit_id || s.orbit_id === "none") {
+        map.set(cic, locationMatcher.matchStudent(s));
+      } else {
+        map.set(cic, null);
+      }
+    });
+    return map;
+  }, [unassignedStudents, locationMatcher]);
+
+  // List of unassigned scholars with an orbit match ready
+  const matchedUnassignedList = useMemo(() => {
+    const list: { student: Student; match: OrbitLocationMatch }[] = [];
+    unassignedStudents.forEach((s) => {
+      const cic = s.cicno || s.id || "";
+      const match = studentMatchesMap.get(cic);
+      if (match) {
+        list.push({ student: s, match });
+      }
+    });
+    return list;
+  }, [unassignedStudents, studentMatchesMap]);
+
+  // Filtered unassigned list based on user filter & search
+  const filteredUnassigned = useMemo(() => {
+    return unassignedStudents.filter((s) => {
+      const cic = s.cicno || s.id || "";
+      const match = studentMatchesMap.get(cic);
+
+      if (unassignedFilter === "MATCHED" && !match) return false;
+      if (unassignedFilter === "UNMATCHED" && match) return false;
+
+      if (unassignedSearch.trim()) {
+        const q = unassignedSearch.trim().toLowerCase();
+        const sName = (s.student_name || s.full_name || "").toLowerCase();
+        const sPlace = (s.place || "").toLowerCase();
+        const sPan = (s.panchayath || "").toLowerCase();
+        const sMatchOrb = (match?.orbitName || "").toLowerCase();
+        return (
+          cic.toLowerCase().includes(q) ||
+          sName.includes(q) ||
+          sPlace.includes(q) ||
+          sPan.includes(q) ||
+          sMatchOrb.includes(q)
+        );
+      }
+      return true;
+    });
+  }, [unassignedStudents, studentMatchesMap, unassignedFilter, unassignedSearch]);
 
   const filteredRegistry = useMemo(() => {
     const q = registrySearch.trim().toLowerCase();
@@ -139,11 +208,11 @@ CIC2025003,Hassan Munir,7,Aluva,Aluva Municipality,683101,9876543214,9876543214,
   }, [filteredRegistry, registryPage, registryPageSize]);
 
   // Unassigned pagination slices
-  const totalUnassignedPages = Math.max(1, Math.ceil(unassignedStudents.length / unassignedPageSize));
+  const totalUnassignedPages = Math.max(1, Math.ceil(filteredUnassigned.length / unassignedPageSize));
   const paginatedUnassigned = useMemo(() => {
     const start = (unassignedPage - 1) * unassignedPageSize;
-    return unassignedStudents.slice(start, start + unassignedPageSize);
-  }, [unassignedStudents, unassignedPage, unassignedPageSize]);
+    return filteredUnassigned.slice(start, start + unassignedPageSize);
+  }, [filteredUnassigned, unassignedPage, unassignedPageSize]);
 
   // Handle CSV File Upload
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -355,26 +424,60 @@ CIC2025003,Hassan Munir,7,Aluva,Aluva Municipality,683101,9876543214,9876543214,
     });
   };
 
-  // 5. Allocation Handler
-  const handleSaveAllocation = (cic: string) => {
+  // 5. Allocation Handler (supports single custom overrides for 1-click apply)
+  const handleSaveAllocation = (
+    cic: string,
+    customOrbit?: string | null,
+    customCollege?: string | null
+  ) => {
     setFeedback(null);
+
+    const orbitToSave =
+      customOrbit !== undefined ? customOrbit || "none" : allocatingOrbit;
+    const collegeToSave =
+      customCollege !== undefined ? customCollege || "none" : allocatingCollege;
 
     startTransition(async () => {
       const res = await assignOrbitOrCollegeAction(
         cic,
-        allocatingOrbit !== "none" ? allocatingOrbit : null,
-        allocatingCollege !== "none" ? allocatingCollege : null
+        orbitToSave !== "none" ? orbitToSave : null,
+        collegeToSave !== "none" ? collegeToSave : null
       );
 
       if (res.success) {
         setFeedback({
           type: "success",
-          message: `Scholar '${cic}' successfully allocated to assigned jurisdiction!`,
+          message: `Scholar '${cic}' successfully allocated!`,
         });
         setAllocatingCic(null);
         router.refresh();
       } else {
         setFeedback({ type: "error", message: res.error || "Allocation failed." });
+      }
+    });
+  };
+
+  // 6. Bulk Location-Based Auto Assign Handler
+  const handleBulkAutoAssign = () => {
+    if (matchedUnassignedList.length === 0) return;
+    setFeedback(null);
+    setShowBulkConfirmModal(false);
+
+    const payload = matchedUnassignedList.map((item) => ({
+      cicno: item.student.cicno || item.student.id || "",
+      orbit_id: item.match.orbitId,
+    }));
+
+    startTransition(async () => {
+      const res = await bulkAssignOrbitsAction(payload);
+      if (res.success) {
+        setFeedback({
+          type: "success",
+          message: `Successfully auto-allocated ${res.count} scholars to their location-matched orbits!`,
+        });
+        router.refresh();
+      } else {
+        setFeedback({ type: "error", message: res.error || "Failed to bulk allocate orbits." });
       }
     });
   };
@@ -935,199 +1038,407 @@ CIC2025003,Hassan Munir,7,Aluva,Aluva Municipality,683101,9876543214,9876543214,
       {/* ========================================================================= */}
       {activeTab === "unassigned" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="font-serif text-lg font-bold text-foreground">
-                Unassigned Scholars Allocation Console
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                Scholars with missing Orbit or College affiliations. Assign them directly to their jurisdictional units.
-              </p>
+          
+          {/* Smart Location Matcher Hero Banner */}
+          {unassignedStudents.length > 0 && (
+            <div className="rounded-xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-card to-primary/5 p-4 sm:p-5 shadow-xs space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <Badge variant="default" className="text-[10px] font-mono bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 shadow-2xs">
+                      <Sparkles className="size-3" />
+                      <span>Smart Location Auto-Matcher</span>
+                    </Badge>
+                    <span className="text-[11px] font-mono text-muted-foreground">
+                      {matchedUnassignedList.length} of {unassignedStudents.length} auto-matchable (
+                      {unassignedStudents.length > 0
+                        ? Math.round((matchedUnassignedList.length / unassignedStudents.length) * 100)
+                        : 0}
+                      %)
+                    </span>
+                  </div>
+                  <h3 className="font-serif text-lg font-bold text-foreground">
+                    Location-Based Orbit Auto-Matching
+                  </h3>
+                  <p className="text-xs text-muted-foreground max-w-xl leading-relaxed">
+                    Automatically verifies Place and Panchayath against assigned scholars in the database to discover each scholar&apos;s jurisdictional orbit.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button
+                    size="default"
+                    disabled={isPending || matchedUnassignedList.length === 0}
+                    onClick={() => setShowBulkConfirmModal(true)}
+                    className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-sm h-9 text-xs sm:text-sm"
+                  >
+                    <Zap className="size-4" />
+                    <span>Auto-Assign All Matched ({matchedUnassignedList.length})</span>
+                  </Button>
+                </div>
+              </div>
+
+              {/* Sub-Filters & Real-time Search */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-border/60">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUnassignedFilter("ALL");
+                      setUnassignedPage(1);
+                    }}
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                      unassignedFilter === "ALL"
+                        ? "bg-secondary text-secondary-foreground font-semibold shadow-2xs"
+                        : "text-muted-foreground hover:bg-muted"
+                    }`}
+                  >
+                    All Unassigned ({unassignedStudents.length})
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUnassignedFilter("MATCHED");
+                      setUnassignedPage(1);
+                    }}
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 ${
+                      unassignedFilter === "MATCHED"
+                        ? "bg-emerald-600 text-white font-semibold shadow-2xs"
+                        : "text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10"
+                    }`}
+                  >
+                    <Sparkles className="size-3" />
+                    <span>Location Matched ({matchedUnassignedList.length})</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUnassignedFilter("UNMATCHED");
+                      setUnassignedPage(1);
+                    }}
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                      unassignedFilter === "UNMATCHED"
+                        ? "bg-secondary text-secondary-foreground font-semibold shadow-2xs"
+                        : "text-muted-foreground hover:bg-muted"
+                    }`}
+                  >
+                    Unmatched ({unassignedStudents.length - matchedUnassignedList.length})
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {/* Search inside Unassigned */}
+                  <div className="relative min-w-[200px]">
+                    <Search className="absolute left-2.5 top-2.5 size-3.5 text-muted-foreground" />
+                    <Input
+                      placeholder="Search name, CIC, place, or orbit..."
+                      value={unassignedSearch}
+                      onChange={(e) => {
+                        setUnassignedSearch(e.target.value);
+                        setUnassignedPage(1);
+                      }}
+                      className="pl-8 h-8 text-xs"
+                    />
+                  </div>
+
+                  {/* Page Size */}
+                  <select
+                    value={unassignedPageSize}
+                    onChange={(e) => setUnassignedPageSize(Number(e.target.value))}
+                    className="h-8 rounded border border-input bg-background px-2 text-xs font-mono shrink-0"
+                  >
+                    <option value={25}>25 / page</option>
+                    <option value={50}>50 / page</option>
+                    <option value={100}>100 / page</option>
+                  </select>
+                </div>
+              </div>
             </div>
-            {unassignedStudents.length > 0 && (
-              <select
-                value={unassignedPageSize}
-                onChange={(e) => setUnassignedPageSize(Number(e.target.value))}
-                className="h-8 rounded border border-input bg-background px-2 text-xs font-mono"
-              >
-                <option value={25}>25 / page</option>
-                <option value={50}>50 / page</option>
-                <option value={100}>100 / page</option>
-              </select>
-            )}
-          </div>
+          )}
 
           {unassignedStudents.length > 0 ? (
-            <div className="space-y-3">
-              <Table className="bg-card">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>CIC No</TableHead>
-                    <TableHead>Student Name</TableHead>
-                    <TableHead>Academic Stage</TableHead>
-                    <TableHead>Location</TableHead>
-                    <TableHead>Assign Orbit</TableHead>
-                    <TableHead>Assign College</TableHead>
-                    <TableHead className="text-right">Action</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {paginatedUnassigned.map((s) => {
-                    const cic = s.cicno || s.id;
-                    const isEditingThis = allocatingCic === cic;
+            filteredUnassigned.length > 0 ? (
+              <div className="space-y-3">
+                <Table className="bg-card">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-24">CIC No</TableHead>
+                      <TableHead>Student Name</TableHead>
+                      <TableHead>Academic Stage</TableHead>
+                      <TableHead>Location Details</TableHead>
+                      <TableHead className="min-w-[220px]">Assigned / Suggested Orbit</TableHead>
+                      <TableHead>College</TableHead>
+                      <TableHead className="text-right w-44">Action</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {paginatedUnassigned.map((s) => {
+                      const cic = s.cicno || s.id || "";
+                      const isEditingThis = allocatingCic === cic;
+                      const match = studentMatchesMap.get(cic);
 
-                    return (
-                      <TableRow key={cic} className="hover:bg-muted/30">
-                        <TableCell className="font-mono text-xs font-bold text-primary">
-                          {cic}
-                        </TableCell>
-                        <TableCell className="font-medium text-foreground text-xs">
-                          {s.student_name || s.full_name}
-                        </TableCell>
-                        <TableCell className="text-xs font-mono">
-                          <Badge variant="secondary" className="text-[10px]">
-                            {formatStudentClass(s.class_name)}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
-                          {s.place} {s.panchayath ? `• ${s.panchayath}` : ""}
-                        </TableCell>
-                        
-                        {/* Orbit Selection */}
-                        <TableCell>
-                          {isEditingThis ? (
-                            <select
-                              value={allocatingOrbit}
-                              onChange={(e) => setAllocatingOrbit(e.target.value)}
-                              className="h-8 rounded border border-input bg-background px-2 text-xs"
-                            >
-                              <option value="none">-- Select Orbit --</option>
-                              {orbits.map((o) => (
-                                <option key={o.id} value={o.id}>
-                                  {o.name} ({o.id})
-                                </option>
-                              ))}
-                            </select>
-                          ) : (
-                            <span className="text-xs">
-                              {s.orbit ? s.orbit.name : s.orbit_id || <span className="italic text-muted-foreground">None</span>}
-                            </span>
-                          )}
-                        </TableCell>
+                      return (
+                        <TableRow key={cic} className="hover:bg-muted/30">
+                          {/* CIC Number */}
+                          <TableCell className="font-mono text-xs font-bold text-primary">
+                            {cic}
+                          </TableCell>
 
-                        {/* College Selection */}
-                        <TableCell>
-                          {isEditingThis ? (
-                            <select
-                              value={allocatingCollege}
-                              onChange={(e) => setAllocatingCollege(e.target.value)}
-                              className="h-8 rounded border border-input bg-background px-2 text-xs"
-                            >
-                              <option value="none">-- Select College --</option>
-                              {colleges.map((c) => (
-                                <option key={c.affno || c.id} value={c.affno || c.id}>
-                                  {c.short_name || c.name} ({c.affno || c.id})
-                                </option>
-                              ))}
-                            </select>
-                          ) : (
-                            <span className="text-xs">
-                              {s.college ? s.college.name : s.affno || <span className="italic text-muted-foreground">None</span>}
-                            </span>
-                          )}
-                        </TableCell>
+                          {/* Student Name */}
+                          <TableCell className="font-medium text-foreground text-xs">
+                            {s.student_name || s.full_name}
+                          </TableCell>
 
-                        {/* Allocation Action Buttons */}
-                        <TableCell className="text-right">
-                          {isEditingThis ? (
-                            <div className="flex items-center justify-end gap-1.5">
-                              <Button
-                                size="sm"
-                                onClick={() => handleSaveAllocation(cic)}
-                                disabled={isPending}
-                                className="h-7 text-xs px-2.5"
-                              >
-                                Save
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setAllocatingCic(null)}
-                                className="h-7 text-xs px-2"
-                              >
-                                Cancel
-                              </Button>
+                          {/* Academic Stage */}
+                          <TableCell className="text-xs font-mono">
+                            <Badge variant="secondary" className="text-[10px]">
+                              {formatStudentClass(s.class_name)}
+                            </Badge>
+                          </TableCell>
+
+                          {/* Location with Place & Panchayath */}
+                          <TableCell className="text-xs">
+                            <div className="space-y-0.5">
+                              <div className="font-medium text-foreground flex items-center gap-1">
+                                <MapPin className="size-3 text-muted-foreground shrink-0" />
+                                <span>{s.place || "—"}</span>
+                              </div>
+                              {s.panchayath && (
+                                <div className="text-[11px] text-muted-foreground font-mono">
+                                  {s.panchayath}
+                                </div>
+                              )}
                             </div>
-                          ) : (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                setAllocatingCic(cic || null);
-                                setAllocatingOrbit(s.orbit_id || "none");
-                                setAllocatingCollege(s.affno || "none");
-                              }}
-                              className="h-7 text-xs gap-1"
-                            >
-                              <Sparkles className="size-3" />
-                              <span>Allocate</span>
-                            </Button>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
+                          </TableCell>
 
-              {/* Unassigned Pagination Controls */}
-              {totalUnassignedPages > 1 && (
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 rounded-lg border border-border bg-card text-xs">
-                  <div className="text-muted-foreground font-mono">
-                    Showing Page <strong>{unassignedPage}</strong> of <strong>{totalUnassignedPages}</strong> ({unassignedStudents.length} unassigned scholars)
+                          {/* Orbit Selection or Auto-Match View */}
+                          <TableCell>
+                            {isEditingThis ? (
+                              <div className="space-y-1">
+                                <select
+                                  value={allocatingOrbit}
+                                  onChange={(e) => setAllocatingOrbit(e.target.value)}
+                                  className="h-8 rounded border border-input bg-background px-2 text-xs w-full max-w-[220px]"
+                                >
+                                  <option value="none">-- Select Orbit --</option>
+                                  {match && (
+                                    <option value={match.orbitId} className="font-semibold text-emerald-600">
+                                      ⭐ Suggested: {match.orbitName}
+                                    </option>
+                                  )}
+                                  {orbits.map((o) => (
+                                    <option key={o.id} value={o.id}>
+                                      {o.name} ({o.id})
+                                    </option>
+                                  ))}
+                                </select>
+                                {match && (
+                                  <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono flex items-center gap-1">
+                                    <Sparkles className="size-2.5" />
+                                    <span>{match.reason}</span>
+                                  </div>
+                                )}
+                              </div>
+                            ) : s.orbit_id && s.orbit_id !== "none" ? (
+                              <div className="flex items-center gap-1 text-xs font-medium text-foreground">
+                                <Layers className="size-3 text-primary shrink-0" />
+                                <span>{s.orbit ? s.orbit.name : s.orbit_id}</span>
+                              </div>
+                            ) : match ? (
+                              <div className="space-y-1">
+                                <Badge
+                                  variant="outline"
+                                  className="border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-medium text-xs flex items-center gap-1.5 w-fit"
+                                >
+                                  <Sparkles className="size-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                  <span>{match.orbitName}</span>
+                                </Badge>
+                                <div className="text-[10px] text-muted-foreground font-mono leading-tight">
+                                  Matched via {match.reason}
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="space-y-0.5">
+                                <span className="text-xs text-muted-foreground italic">Unassigned</span>
+                                <div className="text-[10px] text-muted-foreground/70">
+                                  No location match found
+                                </div>
+                              </div>
+                            )}
+                          </TableCell>
+
+                          {/* College Selection */}
+                          <TableCell>
+                            {isEditingThis ? (
+                              <select
+                                value={allocatingCollege}
+                                onChange={(e) => setAllocatingCollege(e.target.value)}
+                                className="h-8 rounded border border-input bg-background px-2 text-xs w-full max-w-[200px]"
+                              >
+                                <option value="none">-- Select College --</option>
+                                {colleges.map((c) => (
+                                  <option key={c.affno || c.id} value={c.affno || c.id}>
+                                    {c.short_name || c.name} ({c.affno || c.id})
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              <span className="text-xs">
+                                {s.college ? (
+                                  s.college.short_name || s.college.name
+                                ) : s.affno ? (
+                                  s.affno
+                                ) : (
+                                  <span className="italic text-muted-foreground">None</span>
+                                )}
+                              </span>
+                            )}
+                          </TableCell>
+
+                          {/* Allocation Action Buttons */}
+                          <TableCell className="text-right">
+                            {isEditingThis ? (
+                              <div className="flex items-center justify-end gap-1.5">
+                                <Button
+                                  size="sm"
+                                  onClick={() => handleSaveAllocation(cic)}
+                                  disabled={isPending}
+                                  className="h-7 text-xs px-2.5"
+                                >
+                                  Save
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => setAllocatingCic(null)}
+                                  className="h-7 text-xs px-2"
+                                >
+                                  Cancel
+                                </Button>
+                              </div>
+                            ) : match && (!s.orbit_id || s.orbit_id === "none") ? (
+                              <div className="flex items-center justify-end gap-1.5">
+                                <Button
+                                  size="sm"
+                                  variant="default"
+                                  disabled={isPending}
+                                  onClick={() => handleSaveAllocation(cic, match.orbitId, s.affno)}
+                                  className="h-7 text-xs px-2.5 gap-1 bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-2xs"
+                                  title={`Directly assign to ${match.orbitName}`}
+                                >
+                                  <Check className="size-3" />
+                                  <span>Apply</span>
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    setAllocatingCic(cic || null);
+                                    setAllocatingOrbit(match.orbitId);
+                                    setAllocatingCollege(s.affno || "none");
+                                  }}
+                                  className="h-7 text-xs px-2 text-muted-foreground hover:text-foreground"
+                                >
+                                  Manual
+                                </Button>
+                              </div>
+                            ) : (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setAllocatingCic(cic || null);
+                                  setAllocatingOrbit(s.orbit_id || (match ? match.orbitId : "none"));
+                                  setAllocatingCollege(s.affno || "none");
+                                }}
+                                className="h-7 text-xs gap-1"
+                              >
+                                <Sparkles className="size-3" />
+                                <span>Allocate</span>
+                              </Button>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+
+                {/* Unassigned Pagination Controls */}
+                {totalUnassignedPages > 1 && (
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 rounded-lg border border-border bg-card text-xs">
+                    <div className="text-muted-foreground font-mono">
+                      Showing Page <strong>{unassignedPage}</strong> of <strong>{totalUnassignedPages}</strong> (
+                      {filteredUnassigned.length} scholars)
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="size-7"
+                        onClick={() => setUnassignedPage(1)}
+                        disabled={unassignedPage === 1}
+                      >
+                        <ChevronsLeft className="size-3.5" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="size-7"
+                        onClick={() => setUnassignedPage((p) => Math.max(1, p - 1))}
+                        disabled={unassignedPage === 1}
+                      >
+                        <ChevronLeft className="size-3.5" />
+                      </Button>
+                      <span className="px-2 font-mono text-xs">Page {unassignedPage}</span>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="size-7"
+                        onClick={() => setUnassignedPage((p) => Math.min(totalUnassignedPages, p + 1))}
+                        disabled={unassignedPage === totalUnassignedPages}
+                      >
+                        <ChevronRight className="size-3.5" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="size-7"
+                        onClick={() => setUnassignedPage(totalUnassignedPages)}
+                        disabled={unassignedPage === totalUnassignedPages}
+                      >
+                        <ChevronsRight className="size-3.5" />
+                      </Button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="size-7"
-                      onClick={() => setUnassignedPage(1)}
-                      disabled={unassignedPage === 1}
-                    >
-                      <ChevronsLeft className="size-3.5" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="size-7"
-                      onClick={() => setUnassignedPage((p) => Math.max(1, p - 1))}
-                      disabled={unassignedPage === 1}
-                    >
-                      <ChevronLeft className="size-3.5" />
-                    </Button>
-                    <span className="px-2 font-mono text-xs">Page {unassignedPage}</span>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="size-7"
-                      onClick={() => setUnassignedPage((p) => Math.min(totalUnassignedPages, p + 1))}
-                      disabled={unassignedPage === totalUnassignedPages}
-                    >
-                      <ChevronRight className="size-3.5" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="size-7"
-                      onClick={() => setUnassignedPage(totalUnassignedPages)}
-                      disabled={unassignedPage === totalUnassignedPages}
-                    >
-                      <ChevronsRight className="size-3.5" />
-                    </Button>
+                )}
+              </div>
+            ) : (
+              <Card className="text-center py-10 border-dashed bg-card/60">
+                <CardContent className="space-y-2">
+                  <Filter className="size-8 text-muted-foreground mx-auto" />
+                  <div className="font-serif font-bold text-foreground">
+                    No Matching Scholars Found
                   </div>
-                </div>
-              )}
-            </div>
+                  <p className="text-xs text-muted-foreground">
+                    No unassigned scholars match the selected filter &apos;{unassignedFilter}&apos; or search term.
+                  </p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setUnassignedFilter("ALL");
+                      setUnassignedSearch("");
+                    }}
+                    className="text-xs mt-2"
+                  >
+                    Reset Filter
+                  </Button>
+                </CardContent>
+              </Card>
+            )
           ) : (
             <Card className="text-center py-10 border-dashed bg-card/60">
               <CardContent className="space-y-2">
@@ -1140,6 +1451,105 @@ CIC2025003,Hassan Munir,7,Aluva,Aluva Municipality,683101,9876543214,9876543214,
                 </p>
               </CardContent>
             </Card>
+          )}
+
+          {/* Bulk Confirmation Modal */}
+          {showBulkConfirmModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+              <Card className="w-full max-w-2xl shadow-2xl border-border bg-card">
+                <CardHeader className="flex flex-row items-center justify-between pb-3 border-b border-border">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-semibold uppercase">
+                      <Sparkles className="size-3.5" />
+                      <span>Batch Location Auto-Allocation</span>
+                    </div>
+                    <CardTitle className="text-xl font-serif">
+                      Confirm Bulk Orbit Allocation
+                    </CardTitle>
+                    <CardDescription className="text-xs">
+                      Assign {matchedUnassignedList.length} scholars to their location-matched orbits in one click.
+                    </CardDescription>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setShowBulkConfirmModal(false)}
+                    aria-label="Close"
+                  >
+                    <X className="size-4" />
+                  </Button>
+                </CardHeader>
+                <CardContent className="space-y-4 pt-4 text-xs">
+                  <p className="text-muted-foreground leading-relaxed">
+                    Based on verified Place and Panchayath matches with already-assigned scholars in the database, the following{" "}
+                    <strong className="text-foreground">{matchedUnassignedList.length} scholars</strong> will be allocated to their matching orbits:
+                  </p>
+
+                  <div className="max-h-64 overflow-y-auto rounded-lg border border-border bg-muted/20 p-2 space-y-1">
+                    {matchedUnassignedList.map(({ student, match }) => (
+                      <div
+                        key={student.cicno || student.id}
+                        className="flex items-center justify-between p-2 rounded bg-card border border-border/60 text-xs"
+                      >
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono font-semibold text-primary">
+                              {student.cicno || student.id}
+                            </span>
+                            <span className="font-medium text-foreground">{student.student_name}</span>
+                          </div>
+                          <div className="text-[10px] text-muted-foreground flex items-center gap-1">
+                            <MapPin className="size-2.5" />
+                            <span>
+                              {student.place} {student.panchayath ? `• ${student.panchayath}` : ""}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <Badge variant="outline" className="text-emerald-700 dark:text-emerald-300 border-emerald-500/40 bg-emerald-500/10 text-[10px]">
+                            {match.orbitName}
+                          </Badge>
+                          <div className="text-[9px] text-muted-foreground font-mono">
+                            {match.reason}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowBulkConfirmModal(false)}
+                      disabled={isPending}
+                      className="text-xs"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      variant="default"
+                      size="sm"
+                      onClick={handleBulkAutoAssign}
+                      disabled={isPending}
+                      className="gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs"
+                    >
+                      {isPending ? (
+                        <>
+                          <Loader2 className="size-3.5 animate-spin" />
+                          Allocating {matchedUnassignedList.length} Scholars...
+                        </>
+                      ) : (
+                        <>
+                          <Zap className="size-3.5" />
+                          Confirm & Allocate All ({matchedUnassignedList.length})
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           )}
         </div>
       )}

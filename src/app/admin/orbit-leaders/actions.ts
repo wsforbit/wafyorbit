@@ -281,3 +281,157 @@ export async function assignConstituencyLeaderAction(payload: ConstituencyLeader
 export async function removeOrbitLeadershipAction(orbit_id: string, position: "Leader" | "Asst Leader") {
   return assignOrbitLeadershipAction({ orbit_id, student_id: "none", position });
 }
+
+export interface LeaderCredential {
+  id?: string;
+  name: string;
+  email: string;
+  password: string;
+  district?: string;
+  constituency?: string;
+  activeCount?: number;
+}
+
+export interface LeadershipCredentialsBundle {
+  orbits: LeaderCredential[];
+  districts: LeaderCredential[];
+  constituencies: LeaderCredential[];
+}
+
+function slugify(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function extractFirstWord(text: string): string {
+  if (!text) return "orbit";
+  const clean = text.trim().split(/[\s,]+/)[0];
+  return clean.toLowerCase().replace(/[^a-z0-9]/g, "") || "orbit";
+}
+
+/**
+ * Fetches all login credentials for Orbit, District, and Constituency Leaders.
+ * Used for 1-click batch copy in Admin Console.
+ */
+export async function getAllLeadershipCredentialsAction(): Promise<{
+  success: boolean;
+  data?: LeadershipCredentialsBundle;
+  error?: string;
+}> {
+  try {
+    const supabase = await createAdminClient();
+
+    // 1. Fetch all orbits
+    const { data: orbits, error: orbitsErr } = await supabase
+      .from("orbits")
+      .select("id, name, district, constituency, status")
+      .order("id", { ascending: true });
+
+    if (orbitsErr) throw orbitsErr;
+
+    // 2. Fetch profiles of leaders
+    const { data: profiles } = await supabase
+      .from("profiles")
+      .select("id, email, full_name, role, assigned_orbit_id, assigned_district, assigned_constituency");
+
+    const profileByOrbitId = new Map<string, string>();
+    profiles?.forEach((p) => {
+      if (p.assigned_orbit_id && p.email) {
+        profileByOrbitId.set(p.assigned_orbit_id, p.email);
+      }
+    });
+
+    // 3. Fetch auth users to get customized passwords (current_password in metadata)
+    const userMetadataMap = new Map<string, any>();
+    try {
+      const { data: userList } = await supabase.auth.admin.listUsers({ perPage: 1000 });
+      userList?.users?.forEach((u) => {
+        if (u.user_metadata?.assigned_orbit_id) {
+          userMetadataMap.set(u.user_metadata.assigned_orbit_id, u);
+        }
+      });
+    } catch (e) {
+      console.warn("Could not list auth users directly, using standard passwords:", e);
+    }
+
+    // A. Orbit Credentials
+    const orbitCreds: LeaderCredential[] = (orbits || []).map((o) => {
+      const cleanId = o.id.trim().toUpperCase();
+      const firstWord = extractFirstWord(o.name);
+      const defaultEmail = `${firstWord}@orbit.com`;
+      const defaultPassword = `${cleanId}_${firstWord}`;
+
+      const authUser = userMetadataMap.get(o.id) || userMetadataMap.get(cleanId);
+      const email = authUser?.email || profileByOrbitId.get(o.id) || profileByOrbitId.get(cleanId) || defaultEmail;
+      const password = authUser?.user_metadata?.current_password || defaultPassword;
+
+      return {
+        id: o.id,
+        name: o.name,
+        email,
+        password,
+        district: o.district || "",
+        constituency: o.constituency || "",
+      };
+    });
+
+    // B. Malappuram Constituencies (16)
+    const mlpConstituencies = [
+      "Kondotty", "Eranad", "Nilambur", "Wandoor", "Manjeri", "Perinthalmanna",
+      "Mankada", "Malappuram", "Vengara", "Vallikkunnu", "Tirurangadi", "Tanur",
+      "Tirur", "Kottakkal", "Thavanur", "Ponnani",
+    ];
+
+    const constCreds: LeaderCredential[] = mlpConstituencies.map((cName) => {
+      const cOrbits = (orbits || []).filter(
+        (o) =>
+          (o.district || "").toLowerCase().includes("malappuram") &&
+          (o.constituency || "").trim().toLowerCase() === cName.toLowerCase()
+      );
+      const activeCount = cOrbits.filter((o) => o.status === "active").length;
+      const slug = slugify(cName);
+      return {
+        name: cName,
+        email: `c_${slug}@orbit.com`,
+        password: `const${activeCount}`,
+        activeCount,
+        district: "Malappuram",
+      };
+    });
+
+    // C. Active Districts (17)
+    const distMap = new Map<string, { active: number; total: number }>();
+    (orbits || []).forEach((o) => {
+      const d = (o.district || "").trim();
+      if (!d) return;
+      if (!distMap.has(d)) distMap.set(d, { active: 0, total: 0 });
+      const entry = distMap.get(d)!;
+      entry.total++;
+      if (o.status === "active") entry.active++;
+    });
+
+    const distCreds: LeaderCredential[] = Array.from(distMap.entries())
+      .filter(([_, v]) => v.active > 0)
+      .map(([dName, v]) => {
+        const slug = slugify(dName);
+        return {
+          name: dName,
+          email: `d_${slug}@orbit.com`,
+          password: `dist${v.active}`,
+          activeCount: v.active,
+        };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    return {
+      success: true,
+      data: {
+        orbits: orbitCreds,
+        districts: distCreds,
+        constituencies: constCreds,
+      },
+    };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Failed to load credentials.";
+    return { success: false, error: msg };
+  }
+}

@@ -265,7 +265,7 @@ export function ConstituencyDashboardClient({
               {constituencyName} Constituency
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl">
-              Legislative constituency governance jurisdiction comprising {orbits.length} orbit domains and {totalStudents} enrolled Wafy scholars.
+              Legislative constituency governance jurisdiction comprising {activeOrbits.length} active orbit domains and {totalStudents} enrolled Wafy scholars.
             </p>
           </div>
 
@@ -384,7 +384,7 @@ export function ConstituencyDashboardClient({
           }`}
         >
           <Layers className="size-4" />
-          <span>Orbit Domains ({orbits.length})</span>
+          <span>Orbit Domains ({activeOrbits.length})</span>
         </button>
 
         <button
@@ -454,8 +454,8 @@ export function ConstituencyDashboardClient({
                   onChange={(e) => setSelectedOrbit(e.target.value)}
                   className="h-9 rounded-md border border-input bg-background px-2.5 py-1 text-xs text-foreground shadow-2xs font-mono"
                 >
-                  <option value="ALL">All Orbits ({orbits.length})</option>
-                  {orbits.map((o) => (
+                  <option value="ALL">All Orbits ({activeOrbits.length})</option>
+                  {activeOrbits.map((o) => (
                     <option key={o.id} value={o.id}>
                       {o.name} ({o.id})
                     </option>
@@ -764,7 +764,7 @@ export function ConstituencyDashboardClient({
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {orbits.map((orb) => {
+                {activeOrbits.map((orb) => {
                   const orbStudents = students.filter((s) => s.orbit_id === orb.id);
                   const orbLead = orbitLeaders.find((l) => l.orbit_id === orb.id && l.position_title === "Leader");
 
@@ -978,7 +978,7 @@ export function ConstituencyDashboardClient({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {orbits.length > 0 ? (
+              {activeOrbits.length > 0 ? (
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -988,7 +988,7 @@ export function ConstituencyDashboardClient({
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {orbits.map((orb) => {
+                    {activeOrbits.map((orb) => {
                       const lead = orbitLeaders.find((l) => l.orbit_id === orb.id && l.position_title === "Leader");
                       const asst = orbitLeaders.find(
                         (l) => l.orbit_id === orb.id && l.position_title.toLowerCase().includes("asst")
