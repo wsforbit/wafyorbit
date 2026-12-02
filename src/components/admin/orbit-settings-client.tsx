@@ -878,7 +878,7 @@ ORB-ERNAKULAM,Cochin Coastal Orbit,active,Kerala,Ernakulam,Kochi,Aluva,"Aluva, K
               <CardTitle className="text-xl font-serif">Dual Orbit Consolidation</CardTitle>
             </div>
             <CardDescription className="text-xs leading-relaxed">
-              Consolidate two active orbits into one. All student enrollments and designated leadership assignments in the source orbit will be reallocated to the target orbit. The source orbit will then be set to inactive.
+              Consolidate two active orbits into one. All scholars in the source orbit will be moved to the target orbit, any source Orbit Leader or Asst Leader will be changed to a regular Member, and the target orbit&apos;s existing leaders will remain unchanged. The source orbit will then be set to inactive.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -1362,10 +1362,10 @@ ORB-ERNAKULAM,Cochin Coastal Orbit,active,Kerala,Ernakulam,Kochi,Aluva,"Aluva, K
             </CardHeader>
             <CardContent className="space-y-4 pt-4 text-xs">
               <p className="text-foreground leading-relaxed">
-                You are about to reassign all students and leaders from Orbit <strong>{sourceOrbitId}</strong> into Orbit <strong>{targetOrbitId}</strong>.
+                You are about to merge Orbit <strong>{sourceOrbitId}</strong> into Orbit <strong>{targetOrbitId}</strong>. All scholars will be moved to Orbit <strong>{targetOrbitId}</strong>.
               </p>
               <p className="text-muted-foreground leading-relaxed">
-                Orbit <strong>{sourceOrbitId}</strong> will be marked inactive.
+                Any Leader or Assistant Leader in Orbit <strong>{sourceOrbitId}</strong> will be converted to a regular Member, while Orbit <strong>{targetOrbitId}</strong>&apos;s existing leaders will remain unchanged. Orbit <strong>{sourceOrbitId}</strong> will be marked inactive.
               </p>
               <div className="flex justify-end gap-2 pt-2 border-t border-border">
                 <Button variant="outline" onClick={() => setShowMergeConfirm(false)} disabled={isPending}>

@@ -515,9 +515,10 @@ export async function deleteOrbitAction(id: string) {
 
 /**
  * Merges source orbit into target orbit:
- * 1. Reassigns all students with orbit_id = sourceOrbitId -> targetOrbitId
- * 2. Reassigns all leaders with orbit_id = sourceOrbitId -> targetOrbitId
- * 3. Marks source orbit status as 'inactive'
+ * 1. Demotes any source orbit Leader / Asst Leader to 'member'
+ * 2. Removes source orbit's entries from orbit_leaders (target orbit's leaders remain unchanged)
+ * 3. Reassigns all students with orbit_id = sourceOrbitId -> targetOrbitId
+ * 4. Marks source orbit status as 'inactive'
  */
 export async function mergeOrbitsAction(sourceOrbitId: string, targetOrbitId: string) {
   if (!sourceOrbitId || !targetOrbitId) {
@@ -539,28 +540,57 @@ export async function mergeOrbitsAction(sourceOrbitId: string, targetOrbitId: st
       return { success: false, error: "One or both orbits could not be located in database." };
     }
 
-    // 1. Reassign students
-    const { error: studentErr } = await supabase
-      .from("students")
-      .update({ orbit_id: targetOrbitId, updated_at: new Date().toISOString() })
+    const now = new Date().toISOString();
+
+    // 1. Demote any source orbit Leader or Asst Leader to 'member'
+    const { data: sourceLeaderRows } = await supabase
+      .from("orbit_leaders")
+      .select("student_id")
       .eq("orbit_id", sourceOrbitId);
 
-    if (studentErr) throw studentErr;
+    if (sourceLeaderRows && sourceLeaderRows.length > 0) {
+      const leaderCicnos = sourceLeaderRows.map((r) => r.student_id).filter(Boolean);
+      if (leaderCicnos.length > 0) {
+        const { error: demoteByTableErr } = await supabase
+          .from("students")
+          .update({ role: "member", updated_at: now })
+          .in("cicno", leaderCicnos)
+          .in("role", ["leader", "asst_leader"]);
 
-    // 2. Reassign leaders
+        if (demoteByTableErr) throw demoteByTableErr;
+      }
+    }
+
+    const { error: demoteByOrbitErr } = await supabase
+      .from("students")
+      .update({ role: "member", updated_at: now })
+      .eq("orbit_id", sourceOrbitId)
+      .in("role", ["leader", "asst_leader"]);
+
+    if (demoteByOrbitErr) throw demoteByOrbitErr;
+
+    // 2. Remove source orbit leadership assignments (keep target orbit's leaders untouched)
     const { error: leaderErr } = await supabase
       .from("orbit_leaders")
-      .update({ orbit_id: targetOrbitId })
+      .delete()
       .eq("orbit_id", sourceOrbitId);
 
     if (leaderErr) throw leaderErr;
 
-    // 3. Mark source orbit inactive
+    // 3. Reassign all students from source orbit to target orbit
+    const { error: studentErr } = await supabase
+      .from("students")
+      .update({ orbit_id: targetOrbitId, updated_at: now })
+      .eq("orbit_id", sourceOrbitId);
+
+    if (studentErr) throw studentErr;
+
+    // 4. Mark source orbit inactive
     const { error: orbitErr } = await supabase
       .from("orbits")
       .update({
         status: "inactive",
-        updated_at: new Date().toISOString(),
+        updated_at: now,
       })
       .eq("id", sourceOrbitId);
 
@@ -568,13 +598,17 @@ export async function mergeOrbitsAction(sourceOrbitId: string, targetOrbitId: st
 
     revalidatePath("/admin/orbit");
     revalidatePath("/admin/orbit/settings");
+    revalidatePath("/admin/orbit-leaders");
+    revalidatePath("/admin/orbit-leaders/settings");
+    revalidatePath("/admin/students");
     revalidatePath("/admin/dashboard");
     revalidatePath("/orbit-details/orbits");
+    revalidatePath("/orbit-details/leaders");
     revalidatePath("/");
 
     return {
       success: true,
-      message: `Successfully merged '${source.name}' into '${target.name}'. All records were reassigned.`,
+      message: `Successfully merged '${source.name}' into '${target.name}'. Source leaders were converted to members and target orbit leaders remain unchanged.`,
     };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Failed to merge orbits.";
