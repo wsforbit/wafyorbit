@@ -34,7 +34,7 @@ export function OrbitListClient({ initialOrbits }: Props) {
   const [selectedState, setSelectedState] = useState<string>("ALL");
   const [selectedDistrict, setSelectedDistrict] = useState<string>("ALL");
   const [selectedTaluk, setSelectedTaluk] = useState<string>("");
-  const [sortField, setSortField] = useState<SortField>("id");
+  const [sortField, setSortField] = useState<SortField>("name");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
   // Modal State for viewing orbit full details
@@ -142,7 +142,7 @@ export function OrbitListClient({ initialOrbits }: Props) {
     setSelectedState("ALL");
     setSelectedDistrict("ALL");
     setSelectedTaluk("");
-    setSortField("id");
+    setSortField("name");
     setSortDirection("asc");
   };
 
@@ -229,7 +229,7 @@ export function OrbitListClient({ initialOrbits }: Props) {
                   selectedState !== "ALL" ||
                   selectedDistrict !== "ALL" ||
                   selectedTaluk ||
-                  sortField !== "id" ||
+                  sortField !== "name" ||
                   sortDirection !== "asc") && (
                   <Button
                     variant="outline"

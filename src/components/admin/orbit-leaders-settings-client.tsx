@@ -103,7 +103,7 @@ export function OrbitLeadersSettingsClient({
   const [isPending, startTransition] = useTransition();
 
   // Orbit Sorting
-  const [orbitSortField, setOrbitSortField] = useState<"id" | "name" | "district">("id");
+  const [orbitSortField, setOrbitSortField] = useState<"id" | "name" | "district">("name");
   const [orbitSortDirection, setOrbitSortDirection] = useState<"asc" | "desc">("asc");
 
   // 1. SAVE ORBIT LEADER

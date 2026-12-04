@@ -11,7 +11,7 @@ type SortField = "id" | "name" | "district" | "taluk";
 
 export function OrbitTableClient({ initialOrbits }: { initialOrbits: Orbit[] }) {
   const [search, setSearch] = useState("");
-  const [sortField, setSortField] = useState<SortField>("id");
+  const [sortField, setSortField] = useState<SortField>("name");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
   const handleSort = (field: SortField) => {

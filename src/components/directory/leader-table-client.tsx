@@ -44,7 +44,7 @@ export function LeaderTableClient({
   const [search, setSearch] = useState("");
 
   // Sorting States
-  const [orbitSortField, setOrbitSortField] = useState<OrbitSortField>("orbit_id");
+  const [orbitSortField, setOrbitSortField] = useState<OrbitSortField>("orbit_name");
   const [orbitSortDirection, setOrbitSortDirection] = useState<"asc" | "desc">("asc");
 
   const [distSortField, setDistSortField] = useState<DistrictSortField>("district");

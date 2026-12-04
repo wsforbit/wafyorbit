@@ -100,7 +100,7 @@ export async function getActiveOrbits(): Promise<Orbit[]> {
       .from("orbits")
       .select("*")
       .eq("status", "active")
-      .order("id", { ascending: true });
+      .order("name", { ascending: true });
 
     if (error || !orbits) return [];
 
@@ -143,7 +143,7 @@ export async function getAdminOrbits(): Promise<Orbit[]> {
     const { data: orbits, error } = await supabase
       .from("orbits")
       .select("*")
-      .order("id", { ascending: true });
+      .order("name", { ascending: true });
 
     if (error || !orbits) return [];
 
@@ -294,7 +294,7 @@ export async function getOrbitLeadershipData(): Promise<OrbitLeadershipRecord[]>
     const supabase = await createClient();
 
     const [orbitsRes, studentsRes, leadersRes] = await Promise.all([
-      supabase.from("orbits").select("*").eq("status", "active").order("id", { ascending: true }),
+      supabase.from("orbits").select("*").eq("status", "active").order("name", { ascending: true }),
       supabase.from("students").select("*, college:colleges(*)").order("student_name", { ascending: true }),
       supabase.from("orbit_leaders").select("*, student:students(*, college:colleges(*))"),
     ]);
@@ -420,7 +420,9 @@ export async function getDistrictLeadershipData(): Promise<DistrictLeadershipRec
     const sortedDistricts = Array.from(districtOrbitMap.keys()).sort((a, b) => a.localeCompare(b));
 
     sortedDistricts.forEach((dist) => {
-      const orbitsInDist = districtOrbitMap.get(dist) || [];
+      const orbitsInDist = (districtOrbitMap.get(dist) || []).sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+      );
       const eligibleStudents = districtStudentsMap.get(dist) || [];
       const leaderRecord = districtLeaderMap.get(dist);
 
@@ -540,7 +542,9 @@ export async function getConstituencyLeadershipData(): Promise<ConstituencyLeade
     const sortedConstituencies = Array.from(constOrbitMap.keys()).sort((a, b) => a.localeCompare(b));
 
     sortedConstituencies.forEach((cName) => {
-      const orbitsInConst = constOrbitMap.get(cName) || [];
+      const orbitsInConst = (constOrbitMap.get(cName) || []).sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+      );
       const primaryOrbit = orbitsInConst[0];
       const eligibleStudents = constStudentsMap.get(cName) || [];
       const leaderRecord = constLeaderMap.get(cName);

@@ -123,9 +123,12 @@ ORB-ERNAKULAM,Cochin Coastal Orbit,active,Kerala,Ernakulam,Kochi,Aluva,"Aluva, K
 
   // Filtered Orbits for Table Search
   const filteredOrbits = useMemo(() => {
+    const sorted = [...orbits].sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+    );
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return orbits;
-    return orbits.filter((o) => {
+    if (!q) return sorted;
+    return sorted.filter((o) => {
       return (
         o.id.toLowerCase().includes(q) ||
         o.name.toLowerCase().includes(q) ||
@@ -139,7 +142,9 @@ ORB-ERNAKULAM,Cochin Coastal Orbit,active,Kerala,Ernakulam,Kochi,Aluva,"Aluva, K
 
   // Active Orbits for Merge Selection
   const activeOrbits = useMemo(() => {
-    return orbits.filter((o) => o.status === "active");
+    return orbits
+      .filter((o) => o.status === "active")
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
   }, [orbits]);
 
   // Handle CSV File Upload via File Picker

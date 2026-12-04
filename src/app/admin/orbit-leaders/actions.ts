@@ -320,13 +320,15 @@ export async function getAllLeadershipCredentialsAction(): Promise<{
   try {
     const supabase = await createAdminClient();
 
-    // 1. Fetch all orbits
+    // 1. Fetch all orbits (sorted alphabetically by name)
     const { data: orbits, error: orbitsErr } = await supabase
       .from("orbits")
       .select("id, name, district, constituency, status")
-      .order("id", { ascending: true });
+      .order("name", { ascending: true });
 
     if (orbitsErr) throw orbitsErr;
+
+    const activeOrbits = (orbits || []).filter((o) => o.status === "active");
 
     // 2. Fetch profiles of leaders
     const { data: profiles } = await supabase
@@ -353,26 +355,28 @@ export async function getAllLeadershipCredentialsAction(): Promise<{
       console.warn("Could not list auth users directly, using standard passwords:", e);
     }
 
-    // A. Orbit Credentials
-    const orbitCreds: LeaderCredential[] = (orbits || []).map((o) => {
-      const cleanId = o.id.trim().toUpperCase();
-      const firstWord = extractFirstWord(o.name);
-      const defaultEmail = `${firstWord}@orbit.com`;
-      const defaultPassword = `${cleanId}_${firstWord}`;
+    // A. Orbit Credentials (Active Orbits only, sorted alphabetically by name)
+    const orbitCreds: LeaderCredential[] = activeOrbits
+      .map((o) => {
+        const cleanId = o.id.trim().toUpperCase();
+        const firstWord = extractFirstWord(o.name);
+        const defaultEmail = `${firstWord}@orbit.com`;
+        const defaultPassword = `${cleanId}_${firstWord}`;
 
-      const authUser = userMetadataMap.get(o.id) || userMetadataMap.get(cleanId);
-      const email = authUser?.email || profileByOrbitId.get(o.id) || profileByOrbitId.get(cleanId) || defaultEmail;
-      const password = authUser?.user_metadata?.current_password || defaultPassword;
+        const authUser = userMetadataMap.get(o.id) || userMetadataMap.get(cleanId);
+        const email = authUser?.email || profileByOrbitId.get(o.id) || profileByOrbitId.get(cleanId) || defaultEmail;
+        const password = authUser?.user_metadata?.current_password || defaultPassword;
 
-      return {
-        id: o.id,
-        name: o.name,
-        email,
-        password,
-        district: o.district || "",
-        constituency: o.constituency || "",
-      };
-    });
+        return {
+          id: o.id,
+          name: o.name,
+          email,
+          password,
+          district: o.district || "",
+          constituency: o.constituency || "",
+        };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
 
     // B. Malappuram Constituencies (16)
     const mlpConstituencies = [
